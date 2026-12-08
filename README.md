@@ -1,0 +1,35 @@
+# La aventura de María
+
+Prototipo gratuito para practicar multiplicaciones, divisiones y series numéricas en móvil o tablet Android. Es una aplicación web instalable (PWA), no un APK. No tiene anuncios, cuentas, compras ni servicios de pago.
+
+## Probar en este ordenador
+
+Necesitas Node.js. Abre una terminal en esta carpeta y ejecuta:
+
+```powershell
+node server.js
+```
+
+Abre <http://localhost:3000>. Para detener el servidor, pulsa `Ctrl+C` en la terminal.
+
+## Instalar en Android gratis
+
+Para instalarla en un teléfono o tablet, primero hay que publicar estos archivos en un alojamiento estático con HTTPS, por ejemplo [GitHub Pages](https://docs.github.com/es/pages/getting-started-with-github-pages/creating-a-github-pages-site). GitHub Pages puede usarse gratuitamente con un repositorio público: comprueba las condiciones actuales del proveedor antes de publicar y no subas información privada. Publica el contenido de esta carpeta en la raíz del sitio o en una subcarpeta y abre la dirección HTTPS en Chrome en Android. En el menú del navegador, selecciona **Instalar aplicación** o **Añadir a pantalla de inicio**; el texto puede variar según la versión.
+
+La primera visita requiere conexión. Espera a que termine el aviso de preparación antes de desconectarte; después, la aplicación instalada y los ejercicios deberían funcionar sin internet. `localhost` solo funciona en el propio ordenador: no es una dirección para instalar la app desde otro dispositivo. Para actualizar la app publicada, cambia el nombre de la constante `CACHE` en `service-worker.js` y vuelve a publicar todos los archivos. Cierra y vuelve a abrir la aplicación para activar la actualización; puede ser necesario volver a abrirla una vez más para ver el contenido actualizado.
+
+## Progreso y privacidad
+
+Cada aventura tiene 10 retos y permite reintentar sin límite. La división siempre es exacta. La tabla elegida es el factor en multiplicaciones y el divisor en divisiones; se usan factores del 1 al 10.
+
+Las series muestran cinco números entre 0 y 100, con un hueco en una posición variable. Son ascendentes o descendentes, con un salto constante del 1 al 10. La selección de tabla no afecta a las series ni las incluye en «Un poco de todo».
+
+Las actividades se inspiran en el enfoque concreto-pictórico-abstracto del método Singapur: las operaciones se acompañan de círculos, cuadrados o triángulos organizados en grupos iguales y de un modelo de barras. En las divisiones, las figuras ya aparecen repartidas para poder contarlas. Las series muestran los números en casillas para ayudar a observar sus relaciones. Para reforzar la fase concreta, se pueden usar objetos reales, como fichas o legumbres, junto con la pantalla. Es una primera aproximación visual, no un currículo completo del método.
+
+La pantalla **Para adultos** muestra retos resueltos, aciertos al primer intento y aventuras completas, con un desglose por actividad. Los retos resueltos se guardan aunque se salga antes de terminar la aventura. El progreso anterior de multiplicación y división se conserva. La operación para acceder es solo una barrera sencilla, no seguridad parental ni una contraseña.
+
+El progreso se guarda localmente en el navegador o aplicación de cada dispositivo: no se sincroniza ni se envía a ningún servidor. Si borras los datos del navegador o desinstalas la aplicación, puedes perderlo. La pantalla para adultos permite borrarlo con confirmación. Si el almacenamiento no está disponible, aparece un aviso y se puede seguir jugando, pero el progreso puede perderse.
+
+## Pruebas
+
+Con Node.js 18 o posterior, ejecuta `node --test`. No se necesita instalar paquetes.

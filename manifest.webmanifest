@@ -1,0 +1,16 @@
+{
+  "name": "La aventura de María",
+  "short_name": "Aventura María",
+  "description": "Practica multiplicaciones, divisiones y series numéricas jugando.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8ff",
+  "theme_color": "#4459be",
+  "lang": "es",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

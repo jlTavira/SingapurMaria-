@@ -1,0 +1,255 @@
+import { ROUND_SIZE, makeQuestion, emptyProgress, normalizeProgress, recordSolved } from "./math.js";
+
+const $ = id => document.getElementById(id);
+const screens = ["home", "game", "finish", "parent"];
+const storageKey = "aventura-maria-progreso-v1";
+let progress = emptyProgress();
+let session;
+let gateResult;
+
+function showScreen(name) {
+  for (const screen of screens) $(screen).hidden = screen !== name;
+  window.scrollTo(0, 0);
+}
+
+function storageWarning() {
+  $("storage-warning").hidden = false;
+}
+
+try {
+  const stored = localStorage.getItem(storageKey);
+  if (stored !== null) {
+    progress = normalizeProgress(JSON.parse(stored));
+  }
+} catch (error) {
+  console.error("No se pudo leer el progreso:", error);
+  storageWarning();
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  } catch (error) {
+    console.error("No se pudo guardar el progreso:", error);
+    storageWarning();
+  }
+}
+
+function startGame(operation) {
+  const selectedTable = $("table").value;
+  session = { operation, table: selectedTable === "all" ? "all" : Number(selectedTable), solved: 0, firstTry: 0 };
+  showScreen("game");
+  nextQuestion();
+}
+
+function nextQuestion() {
+  session.question = makeQuestion(session.operation, session.table);
+  session.attempts = 0;
+  session.answered = false;
+  const q = session.question;
+  $("game-count").textContent = `Reto ${session.solved + 1} de ${ROUND_SIZE}`;
+  document.querySelector(".progress-track").setAttribute("aria-valuenow", session.solved);
+  $("progress-fill").style.width = `${session.solved / ROUND_SIZE * 100}%`;
+  const isSequence = q.kind === "sequence";
+  $("sequence-visual").hidden = !isSequence;
+  $("figures-section").hidden = isSequence;
+  $("bar-section").hidden = isSequence;
+  if (isSequence) {
+    $("game-kind").textContent = "SERIES NUMÉRICAS";
+    $("question").textContent = "¿Qué número falta?";
+    $("explanation").textContent = "Completa el hueco para continuar la serie.";
+    renderSequence(q);
+  } else {
+    $("game-kind").textContent = q.kind === "multiply" ? "MULTIPLICAR" : "DIVIDIR";
+    $("question").textContent = `${q.left} ${q.kind === "multiply" ? "×" : "÷"} ${q.right} = ?`;
+    $("explanation").textContent = q.kind === "multiply"
+      ? `Hay ${q.groups} ${q.groups === 1 ? "grupo" : "grupos"} de ${q.factor}. ¿Cuántos hay en total?`
+      : `${q.left} figuras están repartidas en ${q.factor} grupos iguales. ¿Cuántas hay en cada grupo?`;
+    renderVisual(q);
+  }
+  $("answer").value = "";
+  $("answer").disabled = false;
+  $("answer-form").hidden = false;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  $("next").hidden = true;
+  $("answer").focus();
+}
+
+function renderSequence(q) {
+  const model = $("sequence-model");
+  model.replaceChildren();
+  const labels = q.numbers.map((number, index) => index === q.missingIndex ? "número que falta" : String(number));
+  model.setAttribute("aria-label", `Serie: ${labels.join(", ")}.`);
+  q.numbers.forEach((number, index) => {
+    const item = document.createElement("span");
+    item.className = index === q.missingIndex ? "sequence-item missing" : "sequence-item";
+    item.textContent = index === q.missingIndex ? "?" : String(number);
+    item.setAttribute("aria-hidden", "true");
+    model.append(item);
+  });
+}
+
+function renderVisual(q) {
+  const visual = $("visual");
+  visual.replaceChildren();
+  const shapes = [
+    { css: "circle", name: "círculos" },
+    { css: "square", name: "cuadrados" },
+    { css: "triangle", name: "triángulos" }
+  ];
+  const shape = shapes[Math.floor(Math.random() * shapes.length)];
+  $("visual-caption").textContent = q.kind === "multiply"
+    ? `Cada recuadro es un grupo igual de ${shape.name}.`
+    : `Los ${q.left} ${shape.name} están repartidos en ${q.factor} grupos iguales.`;
+  const groups = q.kind === "multiply" ? q.groups : q.factor;
+  const figuresPerGroup = q.kind === "multiply" ? q.factor : q.groups;
+  for (let i = 0; i < groups; i++) {
+    const group = document.createElement("div");
+    group.className = "figure-group";
+    for (let j = 0; j < figuresPerGroup; j++) {
+      const figure = document.createElement("span");
+      figure.className = `figure ${shape.css}`;
+      figure.setAttribute("aria-hidden", "true");
+      group.append(figure);
+    }
+    visual.append(group);
+  }
+  visual.setAttribute("aria-label", q.kind === "multiply"
+    ? `${q.groups} grupos de ${q.factor} ${shape.name}`
+    : `${q.left} ${shape.name} repartidos en ${q.factor} grupos iguales, con ${q.groups} en cada grupo`);
+
+  const bar = $("bar-model");
+  bar.replaceChildren();
+  const parts = q.kind === "multiply" ? q.groups : q.factor;
+  const partLabel = q.kind === "multiply" ? String(q.factor) : "?";
+  $("bar-caption").textContent = q.kind === "multiply"
+    ? `Cada parte representa un grupo de ${q.factor}. ¿Cuánto suman todas?`
+    : `La barra representa ${q.left} figuras repartidas en ${q.factor} partes iguales. ¿Cuánto hay en cada parte?`;
+  for (let i = 0; i < parts; i++) {
+    const part = document.createElement("span");
+    part.className = "bar-part";
+    part.textContent = partLabel;
+    part.setAttribute("aria-hidden", "true");
+    bar.append(part);
+  }
+  bar.setAttribute("aria-label", q.kind === "multiply"
+    ? `Barra con ${parts} partes de ${q.factor}. Total desconocido.`
+    : `Barra de ${q.left} dividida en ${parts} partes iguales. El valor de cada parte es desconocido.`);
+  $("bar-total").textContent = `Total: ${q.kind === "multiply" ? "?" : q.left}`;
+}
+
+$("answer-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (session.answered || !$("answer").validity.valid) return;
+  session.attempts++;
+  if (Number($("answer").value) !== session.question.answer) {
+    $("feedback").textContent = session.question.kind === "sequence"
+      ? "Casi, ¡vamos a intentarlo otra vez! Observa los saltos con calma."
+      : "Casi, ¡vamos a intentarlo otra vez! Cuenta las figuras con calma.";
+    $("feedback").className = "feedback try-again";
+    $("answer").select();
+    return;
+  }
+  session.answered = true;
+  session.solved++;
+  if (session.attempts === 1) session.firstTry++;
+  recordSolved(progress, session.question.kind, session.attempts === 1);
+  if (session.solved === ROUND_SIZE) progress.sessions++;
+  saveProgress();
+  $("feedback").textContent = "¡Muy bien! 🌟";
+  $("feedback").className = "feedback success";
+  $("answer-form").hidden = true;
+  $("next").hidden = false;
+  $("next").textContent = session.solved === ROUND_SIZE ? "Ver mi aventura →" : "Siguiente reto →";
+  document.querySelector(".progress-track").setAttribute("aria-valuenow", session.solved);
+  $("progress-fill").style.width = `${session.solved / ROUND_SIZE * 100}%`;
+  $("next").focus();
+});
+
+$("next").addEventListener("click", () => {
+  if (session.solved < ROUND_SIZE) {
+    nextQuestion();
+  } else {
+    $("finish-score").textContent = `${session.firstTry} de 10 retos acertados al primer intento`;
+    showScreen("finish");
+    $("finish-home").focus();
+  }
+});
+
+document.querySelectorAll("[data-operation]").forEach(button => {
+  button.addEventListener("click", () => startGame(button.dataset.operation));
+});
+$("game-exit").addEventListener("click", () => showScreen("home"));
+$("finish-home").addEventListener("click", () => showScreen("home"));
+
+$("parent-open").addEventListener("click", () => {
+  const a = 20 + Math.floor(Math.random() * 20);
+  const b = 11 + Math.floor(Math.random() * 19);
+  gateResult = a + b;
+  $("gate-label").textContent = `¿Cuánto es ${a} + ${b}?`;
+  $("gate-answer").value = "";
+  $("gate-feedback").textContent = "";
+  $("parent-gate").hidden = false;
+  $("parent-dashboard").hidden = true;
+  $("reset-confirm").hidden = true;
+  showScreen("parent");
+  $("gate-answer").focus();
+});
+$("parent-back").addEventListener("click", () => showScreen("home"));
+$("gate-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!$("gate-answer").validity.valid) return;
+  if (Number($("gate-answer").value) !== gateResult) {
+    $("gate-feedback").textContent = "No es el resultado. Vuelve a intentarlo.";
+    $("gate-answer").select();
+    return;
+  }
+  $("parent-gate").hidden = true;
+  $("parent-dashboard").hidden = false;
+  renderProgress();
+});
+
+function renderProgress() {
+  const { multiply, divide, sequence, sessions } = progress;
+  $("stat-completed").textContent = multiply.solved + divide.solved + sequence.solved;
+  $("stat-first").textContent = multiply.firstTry + divide.firstTry + sequence.firstTry;
+  $("stat-sessions").textContent = sessions;
+  $("stat-details").textContent = `Multiplicaciones: ${multiply.solved} resueltas (${multiply.firstTry} al primer intento). Divisiones: ${divide.solved} resueltas (${divide.firstTry} al primer intento). Series: ${sequence.solved} resueltas (${sequence.firstTry} al primer intento).`;
+}
+
+$("reset-progress").addEventListener("click", () => { $("reset-confirm").hidden = false; });
+$("reset-no").addEventListener("click", () => { $("reset-confirm").hidden = true; });
+$("reset-yes").addEventListener("click", () => {
+  progress = emptyProgress();
+  saveProgress();
+  renderProgress();
+  $("reset-confirm").hidden = true;
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./service-worker.js").then(registration => {
+    if (!navigator.serviceWorker.controller) {
+      $("offline-warning").hidden = false;
+      $("offline-warning").textContent = "Preparando el uso sin conexión. Mantén esta página abierta hasta que termine.";
+    }
+    navigator.serviceWorker.ready.then(() => {
+      $("offline-warning").hidden = true;
+    }).catch(error => {
+      console.error("No se pudo preparar el uso sin conexión:", error);
+      $("offline-warning").hidden = false;
+    });
+    const worker = registration.installing || registration.waiting;
+    if (worker) worker.addEventListener("statechange", () => {
+      if (worker.state === "redundant" && !navigator.serviceWorker.controller) {
+        $("offline-warning").textContent = "No se ha podido preparar el uso sin conexión. Abre la aplicación con internet e inténtalo de nuevo.";
+        $("offline-warning").hidden = false;
+      }
+    });
+  }).catch(error => {
+    console.error("No se pudo registrar el servicio sin conexión:", error);
+    $("offline-warning").hidden = false;
+  });
+} else {
+  $("offline-warning").hidden = false;
+}

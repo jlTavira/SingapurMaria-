@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4459be">
+  <meta name="description" content="Practica multiplicaciones, divisiones y series numéricas jugando.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>La aventura de María</title>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <a class="brand" href="./" aria-label="La aventura de María, inicio">
+        <span class="brand-icon" aria-hidden="true">✦</span>
+        <span>La aventura <strong>de María</strong></span>
+      </a>
+      <button class="parent-link" id="parent-open" type="button">Para adultos</button>
+    </header>
+
+    <div id="storage-warning" class="notice warning" role="alert" hidden>No se puede guardar el progreso en este dispositivo. Puedes jugar, pero los resultados podrían perderse.</div>
+    <div id="offline-warning" class="notice warning" role="alert" hidden>No se ha podido preparar el uso sin conexión. Abre la aplicación con internet e inténtalo de nuevo.</div>
+    <main>
+      <section id="home" class="screen">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">¡APRENDER ES UNA AVENTURA!</p>
+            <h1>Hola, María<span class="wave" aria-hidden="true"> ✨</span></h1>
+            <p class="hero-copy">Observa, dibuja y descubre las matemáticas, una pequeña aventura a la vez.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><span>✦</span><strong>×</strong><span>÷</span></div>
+        </div>
+        <div class="section-heading">
+          <div><p class="eyebrow">ELIGE TU AVENTURA</p><h2>¿Qué practicamos hoy?</h2></div>
+          <span class="pill">10 retos por aventura</span>
+        </div>
+        <div class="activity-grid">
+          <button class="activity multiply" type="button" data-operation="multiply">
+            <span class="activity-icon" aria-hidden="true">×</span>
+            <span><strong>Multiplicar</strong><small>¡Hagamos grupos iguales!</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity divide" type="button" data-operation="divide">
+            <span class="activity-icon" aria-hidden="true">÷</span>
+            <span><strong>Dividir</strong><small>¡Vamos a repartir!</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity mixed" type="button" data-operation="mixed">
+            <span class="activity-icon" aria-hidden="true">✦</span>
+            <span><strong>Un poco de todo</strong><small>Mezcla las dos aventuras</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity sequence" type="button" data-operation="sequence">
+            <span class="activity-icon" aria-hidden="true">123</span>
+            <span><strong>Series numéricas</strong><small>¡Descubre el número que falta!</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="table-setting">
+          <label for="table">¿Qué tabla quieres practicar en multiplicaciones y divisiones?</label>
+          <select id="table">
+            <option value="all">Todas, del 2 al 10</option>
+            <option value="2">Tabla del 2</option><option value="3">Tabla del 3</option>
+            <option value="4">Tabla del 4</option><option value="5">Tabla del 5</option>
+            <option value="6">Tabla del 6</option><option value="7">Tabla del 7</option>
+            <option value="8">Tabla del 8</option><option value="9">Tabla del 9</option>
+            <option value="10">Tabla del 10</option>
+          </select>
+        </div>
+        <p class="home-note"><span aria-hidden="true">♥</span> Aquí aprendemos a nuestro ritmo. ¡Equivocarse también ayuda!</p>
+      </section>
+
+      <section id="game" class="screen" hidden>
+        <div class="game-top"><button class="text-button" id="game-exit" type="button">← Volver al inicio</button><span id="game-count"></span></div>
+        <div class="progress-track" role="progressbar" aria-label="Progreso de la aventura" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div id="progress-fill"></div></div>
+        <div class="challenge card">
+          <p class="eyebrow" id="game-kind"></p>
+          <h1 id="question"></h1>
+          <p id="explanation" class="explanation"></p>
+          <div id="sequence-visual" class="visual-section sequence-section" hidden>
+            <h2>Observa la serie</h2>
+            <p>Entre cada pareja de números hay un salto igual. ¿La serie sube o baja?</p>
+            <div id="sequence-model" class="sequence-model" role="img"></div>
+            <p>Busca el salto usando los números que sí puedes ver.</p>
+          </div>
+          <div id="figures-section" class="visual-section">
+            <h2>Observa las figuras</h2>
+            <p id="visual-caption"></p>
+            <div id="visual" class="visual" role="img"></div>
+          </div>
+          <div id="bar-section" class="visual-section bar-section">
+            <h2>Piensa con barras</h2>
+            <p id="bar-caption"></p>
+            <div id="bar-model" class="bar-model" role="img"></div>
+            <p id="bar-total" class="bar-total"></p>
+          </div>
+          <form id="answer-form">
+            <label for="answer">Tu respuesta</label>
+            <div class="answer-row">
+              <input id="answer" name="answer" type="number" inputmode="numeric" min="0" max="100" step="1" required autocomplete="off" placeholder="?">
+              <button class="primary" type="submit">Comprobar</button>
+            </div>
+          </form>
+          <p id="feedback" class="feedback" aria-live="polite"></p>
+          <button id="next" class="primary next" type="button" hidden>Siguiente reto →</button>
+        </div>
+        <p class="game-hint">Tómate tu tiempo. ¡Tú puedes!</p>
+      </section>
+
+      <section id="finish" class="screen" hidden>
+        <div class="finish-card card">
+          <div class="finish-star" aria-hidden="true">★</div>
+          <p class="eyebrow">¡AVENTURA COMPLETADA!</p>
+          <h1>¡Lo has conseguido!</h1>
+          <p>Has resuelto 10 retos. Cada intento te ayuda a aprender.</p>
+          <p class="finish-score" id="finish-score"></p>
+          <button class="primary" id="finish-home" type="button">Elegir otra aventura</button>
+        </div>
+      </section>
+
+      <section id="parent" class="screen" hidden>
+        <button class="text-button" id="parent-back" type="button">← Volver al inicio</button>
+        <div id="parent-gate" class="parent-card card">
+          <p class="eyebrow">ESPACIO PARA ADULTOS</p>
+          <h1>Una pequeña comprobación</h1>
+          <p>Resuelve esta operación para consultar el progreso.</p>
+          <form id="gate-form">
+            <label id="gate-label" for="gate-answer"></label>
+            <div class="answer-row">
+              <input id="gate-answer" type="number" inputmode="numeric" required autocomplete="off">
+              <button class="primary" type="submit">Entrar</button>
+            </div>
+          </form>
+          <p id="gate-feedback" class="feedback" aria-live="polite"></p>
+          <p class="fine-print">Esta operación es una barrera sencilla, no una contraseña.</p>
+        </div>
+        <div id="parent-dashboard" class="parent-card card" hidden>
+          <p class="eyebrow">ESPACIO PARA ADULTOS</p>
+          <h1>Su progreso</h1>
+          <p>Un vistazo a sus aventuras en este dispositivo.</p>
+          <div class="stats">
+            <div><strong id="stat-completed">0</strong><span>retos resueltos</span></div>
+            <div><strong id="stat-first">0</strong><span>aciertos al primer intento</span></div>
+            <div><strong id="stat-sessions">0</strong><span>aventuras completadas</span></div>
+          </div>
+          <div id="stat-details" class="stat-details"></div>
+          <p class="fine-print">Los datos se guardan solo en este navegador. Si se borran los datos del navegador, también se borra el progreso.</p>
+          <button id="reset-progress" class="danger-button" type="button">Borrar progreso</button>
+          <div id="reset-confirm" hidden>
+            <p>¿Seguro? Se borrará todo el progreso guardado en este dispositivo.</p>
+            <button id="reset-yes" class="danger-button" type="button">Sí, borrar</button>
+            <button id="reset-no" class="text-button" type="button">Cancelar</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>Hecho para aprender con una sonrisa <span aria-hidden="true">♥</span></footer>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
