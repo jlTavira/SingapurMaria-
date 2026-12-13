@@ -10,7 +10,8 @@ const languageLabels = {
   spelling: "ORTOGRAFÍA", alphabetical: "ORDEN ALFABÉTICO", guideWords: "PALABRAS GUÍA",
   gSpelling: "ORTOGRAFÍA G", nounClass: "EL NOMBRE", collective: "NOMBRES COLECTIVOS",
   article: "ARTÍCULOS", demonstrative: "DEMOSTRATIVOS", possessive: "POSESIVOS",
-  onomatopoeia: "ONOMATOPEYAS", storyPart: "PARTES DEL CUENTO"
+  onomatopoeia: "ONOMATOPEYAS", storyPart: "PARTES DEL CUENTO",
+  bookData: "DATOS DE UN LIBRO", animalQuality: "CUALIDADES", fable: "FÁBULAS", genderNumber: "GÉNERO Y NÚMERO"
 };
 const worksheetInfo = {
   missingFactor: { label: "FACTOR QUE FALTA", explanation: () => "Escribe el factor que falta para que la multiplicación sea correcta." },
@@ -45,7 +46,8 @@ const progressLabels = {
   spelling: "Ortografía (z, c, qu)", alphabetical: "Orden alfabético", guideWords: "Palabras guía",
   gSpelling: "Ortografía (g, gu, gü)", nounClass: "Nombres propios y comunes", collective: "Nombres colectivos",
   article: "Artículos", demonstrative: "Demostrativos", possessive: "Posesivos",
-  onomatopoeia: "Onomatopeyas", storyPart: "Partes de un cuento"
+  onomatopoeia: "Onomatopeyas", storyPart: "Partes de un cuento",
+  bookData: "Datos de un libro", animalQuality: "Cualidades de los animales", fable: "Fábulas", genderNumber: "Género y número"
 };
 const subjectNames = {
   science: "Ciencias Naturales",

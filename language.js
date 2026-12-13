@@ -1,6 +1,7 @@
 export const LANGUAGE_KINDS = [
   "spelling", "alphabetical", "guideWords", "gSpelling", "nounClass", "collective",
-  "article", "demonstrative", "possessive", "onomatopoeia", "storyPart"
+  "article", "demonstrative", "possessive", "onomatopoeia", "storyPart",
+  "bookData", "animalQuality", "fable", "genderNumber"
 ];
 
 const SPELLING_WORDS = [
@@ -216,7 +217,9 @@ const POSSESSIVES = [
   ["Ella tiene una bici. ___ bici es roja.", "su"], ["Él tiene amigos. ___ amigos son simpáticos.", "sus"],
   ["Nosotros tenemos un coche. ___ coche es azul.", "nuestro"], ["Nosotros tenemos una casa. ___ casa tiene jardín.", "nuestra"],
   ["Nosotros tenemos primos. ___ primos viven lejos.", "nuestros"], ["Nosotros tenemos mascotas. ___ mascotas juegan.", "nuestras"],
-  ["Vosotros tenéis una casa. ___ casa es bonita.", "vuestra"], ["Vosotros tenéis perros. ___ perros ladran.", "vuestros"]
+  ["Vosotros tenéis una casa. ___ casa es bonita.", "vuestra"], ["Vosotros tenéis perros. ___ perros ladran.", "vuestros"],
+  ["Esta bicicleta es de Jaime. Es ___ bicicleta.", "su"], ["Yo tengo un lápiz. Es ___ lápiz.", "mi"],
+  ["Nosotros tenemos un balón. Es ___ balón.", "nuestro"]
 ];
 
 export function makePossessive(random = Math.random) {
@@ -273,6 +276,79 @@ export function makeStoryPart(random = Math.random) {
   };
 }
 
+const BOOK_ROLES = [
+  ["Persona que escribe el libro", "autor"],
+  ["Persona que hace los dibujos del libro", "ilustrador"],
+  ["Persona que pasa el libro a otro idioma", "traductor"],
+  ["Empresa que publica el libro", "editorial"],
+  ["Serie de libros de una misma editorial que se parecen", "colección"]
+];
+
+export function makeBookData(random = Math.random) {
+  const [prompt, answer] = pick(BOOK_ROLES, random);
+  return {
+    kind: "bookData",
+    prompt,
+    answer,
+    showPrompt: true,
+    title: "Datos de un libro",
+    explanation: "Escribe: autor, ilustrador, traductor, editorial o colección."
+  };
+}
+
+const ANIMAL_QUALITIES = [
+  ["El ratón", "ingenio"], ["El búho", "sabiduría"], ["El perro", "fidelidad"], ["El león", "fuerza"],
+  ["La hormiga", "esfuerzo"], ["La tortuga", "paciencia"], ["El zorro", "astucia"], ["La abeja", "trabajo"]
+];
+
+export function makeAnimalQuality(random = Math.random) {
+  const [animal, quality] = pick(ANIMAL_QUALITIES, random);
+  return {
+    kind: "animalQuality",
+    prompt: `${animal} representa…`,
+    answer: quality,
+    showPrompt: true,
+    title: "¿Qué cualidad representa este animal?",
+    explanation: "En las fábulas los animales representan cualidades de las personas."
+  };
+}
+
+const FABLE_TERMS = [
+  ["Historia con animales que piensan, hablan y actúan como personas", "fábula"],
+  ["Enseñanza que aparece al final de una fábula", "moraleja"],
+  ["Personajes principales de una historia", "protagonistas"]
+];
+
+export function makeFable(random = Math.random) {
+  const [prompt, answer] = pick(FABLE_TERMS, random);
+  return {
+    kind: "fable",
+    prompt,
+    answer,
+    showPrompt: true,
+    title: "¿Cómo se llama?",
+    explanation: "Escribe: fábula, moraleja o protagonistas."
+  };
+}
+
+const GENDER_NOUNS = [
+  ["objetos", "masculino plural"], ["museo", "masculino singular"], ["llaves", "femenino plural"],
+  ["metro", "masculino singular"], ["oficina", "femenino singular"], ["autobús", "masculino singular"],
+  ["gatos", "masculino plural"], ["flor", "femenino singular"], ["mesas", "femenino plural"], ["libro", "masculino singular"]
+];
+
+export function makeGenderNumber(random = Math.random) {
+  const [noun, answer] = pick(GENDER_NOUNS, random);
+  return {
+    kind: "genderNumber",
+    prompt: noun,
+    answer,
+    showPrompt: true,
+    title: "¿Qué género y número tiene?",
+    explanation: "Escribe, por ejemplo, «femenino plural»: género (masculino o femenino) y número (singular o plural)."
+  };
+}
+
 const MAKERS = {
   spelling: makeSpelling,
   alphabetical: makeAlphabetical,
@@ -284,7 +360,11 @@ const MAKERS = {
   demonstrative: makeDemonstrative,
   possessive: makePossessive,
   onomatopoeia: makeOnomatopoeia,
-  storyPart: makeStoryPart
+  storyPart: makeStoryPart,
+  bookData: makeBookData,
+  animalQuality: makeAnimalQuality,
+  fable: makeFable,
+  genderNumber: makeGenderNumber
 };
 
 export function makeLanguageQuestion(kind, random = Math.random) {

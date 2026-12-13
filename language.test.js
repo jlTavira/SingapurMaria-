@@ -27,7 +27,7 @@ test("el orden alfabético y las palabras guía dan la palabra correcta", () => 
 test("la respuesta de texto ignora mayúsculas y espacios y exige las tildes", () => {
   assert.ok(isCorrectText({ answer: "pantalón" }, "  Pantalón "));
   assert.ok(!isCorrectText({ answer: "pantalón" }, "pantalon"));
-  assert.equal(LANGUAGE_KINDS.length, 11);
+  assert.equal(LANGUAGE_KINDS.length, 15);
 });
 
 test("g, gu y gü completan la palabra con el hueco correcto", () => {
