@@ -341,7 +341,33 @@ function renderChoices(q) {
   }
 }
 
+let audioContext;
+function playTones(tones, type, volume) {
+  try {
+    audioContext ||= new AudioContext();
+    if (audioContext.state === "suspended") audioContext.resume();
+    for (const [freq, start, length] of tones) {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const t0 = audioContext.currentTime + start;
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + length);
+      osc.connect(gain).connect(audioContext.destination);
+      osc.start(t0);
+      osc.stop(t0 + length + 0.05);
+    }
+  } catch {
+    // Sin audio disponible: la actividad sigue funcionando.
+  }
+}
+const playCorrect = () => playTones([[523.25, 0, 0.18], [659.25, 0.12, 0.18], [783.99, 0.24, 0.35]], "triangle", 0.25);
+const playWrong = () => playTones([[150, 0, 0.45], [142, 0, 0.45]], "sawtooth", 0.18);
+
 function resolveExam(correct) {
+  (correct ? playCorrect : playWrong)();
   session.attempts++;
   session.answered = true;
   session.solved++;
@@ -374,6 +400,7 @@ function resolveAnswer(correct) {
   }
   session.attempts++;
   if (!correct) {
+    playWrong();
     $("feedback").textContent = session.question.kind === "multiply" || session.question.kind === "divide"
       ? "Casi, ¡vamos a intentarlo otra vez! Cuenta las figuras con calma."
       : "Casi, ¡vamos a intentarlo otra vez! Observa con calma.";
@@ -383,6 +410,7 @@ function resolveAnswer(correct) {
   session.answered = true;
   session.solved++;
   if (session.attempts === 1) session.firstTry++;
+  playCorrect();
   recordSolved(progress, session.question.kind, session.attempts === 1);
   if (session.solved === ROUND_SIZE) progress.sessions++;
   saveProgress();

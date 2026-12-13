@@ -1,4 +1,4 @@
-const CACHE = "aventura-maria-v12";
+const CACHE = "aventura-maria-v13";
 const ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js", "./math.js", "./language.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"
