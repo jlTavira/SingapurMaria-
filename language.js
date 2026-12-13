@@ -145,7 +145,7 @@ export function makeNounClass(random = Math.random) {
     answer: proper ? "propio" : "común",
     showPrompt: true,
     title: "¿Es un nombre propio o común?",
-    explanation: "Escribe propio o común. Los propios nombran a alguien o algo único y llevan mayúscula."
+    explanation: "Los propios nombran a alguien o algo único y llevan mayúscula."
   };
 }
 
@@ -162,7 +162,7 @@ export function makeCollective(random = Math.random) {
     answer: group,
     showPrompt: true,
     title: "Nombre colectivo: ¿de qué es un conjunto?",
-    explanation: "Un nombre colectivo nombra un grupo con una sola palabra. Escribe el nombre en plural."
+    explanation: "Un nombre colectivo nombra un grupo con una sola palabra."
   };
 }
 
@@ -184,8 +184,9 @@ export function makeArticle(random = Math.random) {
     kind: "article",
     prompt: `___ ${plural ? PLURALS[noun] : noun}`,
     answer: ARTICLES[type][gender][plural ? 1 : 0],
+    pool: [...ARTICLES[type].m, ...ARTICLES[type].f],
     showPrompt: true,
-    title: `Escribe el artículo ${type}`,
+    title: `Elige el artículo ${type}`,
     explanation: "Determinados: el, la, los, las. Indeterminados: un, una, unos, unas. Concuerdan en género y número."
   };
 }
@@ -206,7 +207,7 @@ export function makeDemonstrative(random = Math.random) {
     prompt: `___ ${plural ? PLURALS[noun] : noun} (${DISTANCE_LABEL[distance]})`,
     answer: DEMONSTRATIVES[distance][`${gender}${plural ? "p" : "s"}`],
     showPrompt: true,
-    title: "Escribe el demostrativo",
+    title: "Elige el demostrativo",
     explanation: "Cerca: este, esta… · Media: ese, esa… · Lejos: aquel, aquella… Concuerdan en género y número."
   };
 }
@@ -229,7 +230,7 @@ export function makePossessive(random = Math.random) {
     prompt,
     answer,
     showPrompt: true,
-    title: "Escribe el posesivo",
+    title: "Elige el posesivo",
     explanation: "Mi, tu, su, nuestro, vuestro… indican de quién es algo y concuerdan con lo poseído."
   };
 }
@@ -292,7 +293,7 @@ export function makeBookData(random = Math.random) {
     answer,
     showPrompt: true,
     title: "Datos de un libro",
-    explanation: "Escribe: autor, ilustrador, traductor, editorial o colección."
+    explanation: "Autor, ilustrador, traductor, editorial o colección."
   };
 }
 
@@ -327,7 +328,7 @@ export function makeFable(random = Math.random) {
     answer,
     showPrompt: true,
     title: "¿Cómo se llama?",
-    explanation: "Escribe: fábula, moraleja o protagonistas."
+    explanation: "Fábula, moraleja o protagonistas."
   };
 }
 
@@ -345,7 +346,7 @@ export function makeGenderNumber(random = Math.random) {
     answer,
     showPrompt: true,
     title: "¿Qué género y número tiene?",
-    explanation: "Escribe, por ejemplo, «femenino plural»: género (masculino o femenino) y número (singular o plural)."
+    explanation: "Fíjate en el género (masculino o femenino) y en el número (singular o plural)."
   };
 }
 
@@ -367,10 +368,40 @@ const MAKERS = {
   genderNumber: makeGenderNumber
 };
 
+// Ortografía se escribe; el resto se responde eligiendo entre opciones.
+const TYPED_KINDS = new Set(["spelling", "gSpelling"]);
+
+const FIXED_CHOICES = {
+  nounClass: ["propio", "común"],
+  storyPart: ["inicio", "nudo", "desenlace"],
+  bookData: BOOK_ROLES.map(([, answer]) => answer),
+  fable: FABLE_TERMS.map(([, answer]) => answer),
+  genderNumber: ["masculino singular", "masculino plural", "femenino singular", "femenino plural"]
+};
+
+function choicePool(question) {
+  switch (question.kind) {
+    case "alphabetical":
+    case "guideWords": return question.words;
+    case "article": return question.pool;
+    case "collective": return COLLECTIVES.map(([, group]) => group);
+    case "demonstrative": return Object.values(DEMONSTRATIVES).flatMap(forms => Object.values(forms));
+    case "possessive": return POSSESSIVES.map(([, answer]) => answer);
+    case "onomatopoeia": return ONOMATOPOEIAS.map(([, source]) => source);
+    case "animalQuality": return ANIMAL_QUALITIES.map(([, quality]) => quality);
+    default: return FIXED_CHOICES[question.kind];
+  }
+}
+
 export function makeLanguageQuestion(kind, random = Math.random) {
   const maker = MAKERS[kind];
   if (!maker) throw new Error(`Actividad de lengua desconocida: ${kind}`);
-  return maker(random);
+  const question = maker(random);
+  if (TYPED_KINDS.has(kind)) return question;
+  const pool = [...new Set(choicePool(question))].filter(item => item !== question.answer);
+  const limit = FIXED_CHOICES[kind] || question.words ? Infinity : 3;
+  question.choices = shuffle([question.answer, ...shuffle(pool, random).slice(0, limit)], random);
+  return question;
 }
 
 export function normalizeText(text) {

@@ -45,6 +45,13 @@ test("todas las actividades de lengua generan pregunta con respuesta de texto", 
       assert.equal(q.kind, kind);
       assert.ok(typeof q.answer === "string" && q.answer.length > 0);
       assert.ok(q.prompt && q.title && q.explanation);
+      if (kind === "spelling" || kind === "gSpelling") {
+        assert.equal(q.choices, undefined);
+      } else {
+        assert.ok(q.choices.includes(q.answer));
+        assert.equal(new Set(q.choices).size, q.choices.length);
+        assert.ok(q.choices.length >= 2 && q.choices.length <= 5);
+      }
     }
   }
 });

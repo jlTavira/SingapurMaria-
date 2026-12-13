@@ -109,6 +109,12 @@ form label { display: block; color: #667398; font-size: 14px; font-weight: bold;
 .answer-row input { width: 110px; text-align: center; font-size: 20px; }
 .primary { background: #596bd2; border: 0; color: white; border-radius: 12px; padding: 14px 22px; font-weight: bold; }
 .primary:hover { background: #485abc; }
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.choices[hidden] { display: none; }
+.choice { background: #fff; border: 2px solid #596bd2; color: #2f3b8f; border-radius: 12px; padding: 14px 22px; font-size: 20px; font-weight: bold; cursor: pointer; }
+.choice:hover:not(:disabled) { background: #eef0ff; }
+.choice:disabled { opacity: 0.45; cursor: default; }
+.choice.correct { background: #d9f5df; border-color: #2e9e4f; color: #1d6b34; opacity: 1; }
 .feedback { min-height: 24px; margin: 18px 0 0; font-weight: bold; font-size: 15px; }
 .try-again { color: #ba7a31; }
 .success { color: #3a9a7f; }

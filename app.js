@@ -126,7 +126,7 @@ function renderLanguage(q) {
   $("worksheet-visual").hidden = !showWords;
   if (!showWords) return;
   $("worksheet-title").textContent = q.kind === "alphabetical" ? "Estas son las palabras" : "Palabras de la misma página";
-  $("worksheet-caption").textContent = "Escribe la respuesta tal como aparece en la lista.";
+  $("worksheet-caption").textContent = "Toca la palabra correcta.";
   const model = $("worksheet-model");
   model.replaceChildren();
   for (const word of q.words) {
@@ -182,11 +182,13 @@ function nextQuestion() {
   }
   $("answer").value = "";
   $("answer").disabled = false;
-  $("answer-form").hidden = false;
+  $("answer-form").hidden = Boolean(q.choices);
+  renderChoices(q);
   $("feedback").textContent = "";
   $("feedback").className = "feedback";
   $("next").hidden = true;
-  $("answer").focus();
+  if (q.choices) $("choices").querySelector("button").focus();
+  else $("answer").focus();
 }
 
 function renderWorksheet(q) {
@@ -302,17 +304,42 @@ function renderVisual(q) {
 $("answer-form").addEventListener("submit", event => {
   event.preventDefault();
   if (session.answered || !$("answer").validity.valid) return;
-  session.attempts++;
   const isLanguage = languageKinds.has(session.question.kind);
   const correct = isLanguage
     ? isCorrectText(session.question, $("answer").value)
     : Number($("answer").value) === session.question.answer;
+  resolveAnswer(correct);
+  if (!correct) $("answer").select();
+});
+
+function renderChoices(q) {
+  const box = $("choices");
+  box.replaceChildren();
+  box.hidden = !q.choices;
+  if (!q.choices) return;
+  for (const choice of q.choices) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.textContent = choice;
+    button.addEventListener("click", () => {
+      if (session.answered) return;
+      const correct = isCorrectText(q, choice);
+      resolveAnswer(correct);
+      if (correct) button.classList.add("correct");
+      else button.disabled = true;
+    });
+    box.append(button);
+  }
+}
+
+function resolveAnswer(correct) {
+  session.attempts++;
   if (!correct) {
     $("feedback").textContent = session.question.kind === "multiply" || session.question.kind === "divide"
       ? "Casi, ¡vamos a intentarlo otra vez! Cuenta las figuras con calma."
       : "Casi, ¡vamos a intentarlo otra vez! Observa con calma.";
     $("feedback").className = "feedback try-again";
-    $("answer").select();
     return;
   }
   session.answered = true;
@@ -324,12 +351,13 @@ $("answer-form").addEventListener("submit", event => {
   $("feedback").textContent = "¡Muy bien! 🌟";
   $("feedback").className = "feedback success";
   $("answer-form").hidden = true;
+  for (const button of $("choices").querySelectorAll("button")) button.disabled = true;
   $("next").hidden = false;
   $("next").textContent = session.solved === ROUND_SIZE ? "Ver mi aventura →" : "Siguiente reto →";
   document.querySelector(".progress-track").setAttribute("aria-valuenow", session.solved);
   $("progress-fill").style.width = `${session.solved / ROUND_SIZE * 100}%`;
   $("next").focus();
-});
+}
 
 $("next").addEventListener("click", () => {
   if (session.solved < ROUND_SIZE) {
