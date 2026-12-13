@@ -345,7 +345,15 @@ document.querySelectorAll("[data-operation]").forEach(button => {
 document.querySelectorAll("[data-language]").forEach(button => {
   button.addEventListener("click", () => startGame(button.dataset.language, "language"));
 });
-$("open-theory").addEventListener("click", () => showScreen("theory"));
+const unitTitles = { 1: "Unidad 1", 2: "Unidad 2 · En el lugar del otro" };
+document.querySelectorAll("[data-theory]").forEach(button => {
+  button.addEventListener("click", () => {
+    const unit = button.dataset.theory;
+    document.querySelectorAll(".theory-card").forEach(card => { card.hidden = card.dataset.unit !== unit; });
+    $("theory-title").textContent = `Teoría · ${unitTitles[unit]}`;
+    showScreen("theory");
+  });
+});
 $("theory-back").addEventListener("click", () => showScreen("language"));
 $("language-subjects").addEventListener("click", () => showScreen("subjects"));
 document.querySelectorAll("[data-subject]").forEach(button => {

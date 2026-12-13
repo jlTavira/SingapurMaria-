@@ -173,7 +173,7 @@
       <section id="language" class="screen" hidden>
         <button class="text-button subject-back" id="language-subjects" type="button">← Elegir materia</button>
         <div class="section-heading">
-          <div><p class="eyebrow">LENGUA</p><h2>Practica ortografía y diccionario</h2></div>
+          <div><p class="eyebrow">LENGUA · UNIDAD 1</p><h2>Ortografía, diccionario, nombres y cuentos</h2></div>
         </div>
         <div class="activity-grid">
           <button class="activity multiply" type="button" data-language="spelling">
@@ -191,11 +191,6 @@
             <span><strong>Palabras guía</strong><small>Las de arriba en el diccionario</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
-          <button class="activity multiply" type="button" data-language="gSpelling">
-            <span class="activity-icon" aria-hidden="true">gü</span>
-            <span><strong>Ortografía: g, gu, gü</strong><small>Completa la palabra</small></span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </button>
           <button class="activity divide" type="button" data-language="nounClass">
             <span class="activity-icon" aria-hidden="true">Ab</span>
             <span><strong>Nombres propios y comunes</strong><small>Escribe propio o común</small></span>
@@ -204,6 +199,26 @@
           <button class="activity mixed" type="button" data-language="collective">
             <span class="activity-icon" aria-hidden="true">👥</span>
             <span><strong>Nombres colectivos</strong><small>Un rebaño es un conjunto de…</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity divide" type="button" data-language="storyPart">
+            <span class="activity-icon" aria-hidden="true">📚</span>
+            <span><strong>Partes de un cuento</strong><small>Inicio, nudo o desenlace</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity sequence" type="button" data-theory="1">
+            <span class="activity-icon" aria-hidden="true">✎</span>
+            <span><strong>Teoría de la unidad 1</strong><small>Fichas de estudio</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="section-heading">
+          <div><p class="eyebrow">UNIDAD 2</p><h2>En el lugar del otro</h2></div>
+        </div>
+        <div class="activity-grid">
+          <button class="activity multiply" type="button" data-language="gSpelling">
+            <span class="activity-icon" aria-hidden="true">gü</span>
+            <span><strong>Ortografía: g, gu, gü</strong><small>Completa la palabra</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
           <button class="activity multiply" type="button" data-language="article">
@@ -226,14 +241,9 @@
             <span><strong>Onomatopeyas</strong><small>¿Quién hace ese sonido?</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
-          <button class="activity divide" type="button" data-language="storyPart">
-            <span class="activity-icon" aria-hidden="true">📚</span>
-            <span><strong>Partes de un cuento</strong><small>Inicio, nudo o desenlace</small></span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </button>
-          <button class="activity sequence" type="button" id="open-theory">
+          <button class="activity sequence" type="button" data-theory="2">
             <span class="activity-icon" aria-hidden="true">✎</span>
-            <span><strong>Teoría</strong><small>Fichas de estudio</small></span>
+            <span><strong>Teoría de la unidad 2</strong><small>Fichas de estudio</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
         </div>
@@ -241,55 +251,55 @@
 
       <section id="theory" class="screen" hidden>
         <button class="text-button" id="theory-back" type="button">← Volver a Lengua</button>
-        <div class="section-heading"><div><p class="eyebrow">FICHAS DE ESTUDIO</p><h2>Lo que necesito recordar</h2></div></div>
-        <article class="card theory-card">
+        <div class="section-heading"><div><p class="eyebrow">FICHAS DE ESTUDIO</p>        <h2 id="theory-title">Lo que necesito recordar</h2></div></div>
+                <article class="card theory-card" data-unit="1">
           <h3>Za, zo, zu, ce, ci</h3>
           <p>El sonido <strong>z</strong> se escribe con <strong>z</strong> delante de <strong>a, o, u</strong> (taza, zorro, zueco) y con <strong>c</strong> delante de <strong>e, i</strong> (cena, vecino).</p>
         </article>
-        <article class="card theory-card">
+        <article class="card theory-card" data-unit="1">
           <h3>Ca, co, cu, que, qui</h3>
           <p>El sonido <strong>k</strong> se escribe con <strong>c</strong> delante de <strong>a, o, u</strong> (caballo, cometa, cuna) y con <strong>qu</strong> delante de <strong>e, i</strong> (queso, rosquilla).</p>
         </article>
-        <article class="card theory-card">
+        <article class="card theory-card" data-unit="1">
           <h3>El abecedario y el orden alfabético</h3>
           <p>El abecedario tiene 27 letras: a b c d e f g h i j k l m n ñ o p q r s t u v w x y z. Poner palabras en <strong>orden alfabético</strong> es colocarlas siguiendo ese orden. Si dos palabras empiezan igual, se mira la segunda letra, y así sucesivamente.</p>
         </article>
-        <article class="card theory-card">
+        <article class="card theory-card" data-unit="1">
           <h3>El diccionario</h3>
           <p>En el diccionario las palabras están en orden alfabético y se explica su significado. Las <strong>palabras guía</strong> son la primera y la última que aparecen en una página, y se ven arriba. Una <strong>acepción</strong> es cada uno de los significados de una palabra, y va marcada con un número.</p>
         </article>
-                  <article class="card theory-card">
+                  <article class="card theory-card" data-unit="2">
                     <h3>Ga, go, gu, gue, gui, güe, güi</h3>
                     <p>La <strong>g</strong> suena suave delante de <strong>a, o, u</strong> (gato, lago, gusano). Delante de <strong>e, i</strong> se escribe <strong>gu</strong> (hoguera, guirnalda). Si la u se pronuncia, lleva <strong>diéresis</strong>: <strong>gü</strong> (cigüeña, pingüino).</p>
                   </article>
-                  <article class="card theory-card">
+                  <article class="card theory-card" data-unit="1">
                     <h3>El nombre y sus clases</h3>
                     <p>Los <strong>nombres propios</strong> nombran a una persona, animal o lugar concreto y se escriben con mayúscula (Jaime, Pontevedra). Los <strong>comunes</strong> nombran a cualquiera de su clase (niño, ciudad). Los <strong>individuales</strong> nombran uno solo (árbol) y los <strong>colectivos</strong> un grupo (bosque, rebaño, orquesta).</p>
                   </article>
-                  <article class="card theory-card">
+                  <article class="card theory-card" data-unit="1">
                     <h3>Género y número</h3>
                     <p>El <strong>género</strong> puede ser masculino (el libro) o femenino (la mesa). El <strong>número</strong> es singular (uno) o plural (varios): libro → libros.</p>
                   </article>
-                  <article class="card theory-card">
+                  <article class="card theory-card" data-unit="1">
                     <h3>Las partes de un cuento</h3>
                     <p><strong>Inicio</strong>: presenta quién, dónde y cuándo. <strong>Nudo</strong>: lo que ocurre y se complica. <strong>Desenlace</strong>: cómo se resuelve y termina.</p>
                   </article>
-                  <article class="card theory-card">
+                  <article class="card theory-card" data-unit="2">
                     <h3>Las onomatopeyas</h3>
                     <p>Son palabras que imitan sonidos de animales, objetos o personas: guau, tic-tac, achís.</p>
                   </article>
-                  <article class="card theory-card">
+                  <article class="card theory-card" data-unit="2">
                     <h3>Los determinantes</h3>
                     <p>Van delante del nombre y concuerdan con él en género y número.</p>
                     <p><strong>Artículos</strong> determinados: el, la, los, las. Indeterminados: un, una, unos, unas.</p>
                     <p><strong>Demostrativos</strong> (distancia): cerca → este, esta, estos, estas · media → ese, esa, esos, esas · lejos → aquel, aquella, aquellos, aquellas.</p>
                     <p><strong>Posesivos</strong> (de quién es): mi, tu, su, mis, tus, sus · nuestro/a/os/as, vuestro/a/os/as.</p>
                   </article>
-                  <article class="card theory-card">
+                  <article class="card theory-card" data-unit="2">
                     <h3>Las fábulas</h3>
                     <p>Son historias con animales que piensan, hablan y actúan como personas. Siempre terminan con una <strong>moraleja</strong>, una enseñanza final.</p>
                   </article>
-                  <article class="card theory-card">
+                  <article class="card theory-card" data-unit="2">
                     <h3>Describir un animal</h3>
                     <p>Para describirlo puedes contar: dónde vive, cómo es, qué come, cómo se desplaza y cómo se comunica.</p>
                   </article>
