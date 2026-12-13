@@ -91,13 +91,18 @@ function saveProgress() {
 
 function startGame(operation, origin = "home") {
   const selectedTable = $("table").value;
-  session = { operation, origin, table: selectedTable === "all" ? "all" : Number(selectedTable), solved: 0, firstTry: 0 };
+  session = { operation, origin, table: selectedTable === "all" ? "all" : Number(selectedTable),   solved: 0, firstTry: 0, seen: new Set() };
   showScreen("game");
   nextQuestion();
 }
 
+function questionKey(q) {
+  const { choices, ...rest } = q;
+  return JSON.stringify(rest);
+}
+
 function startExam(unit) {
-  session = { operation: "exam", exam: unit, examKinds: makeExamKinds(unit), origin: "language", solved: 0, firstTry: 0 };
+  session = { operation: "exam", exam: unit, examKinds: makeExamKinds(unit), origin: "language", solved: 0, firstTry: 0, seen: new Set() };
   showScreen("game");
   nextQuestion();
 }
@@ -148,6 +153,11 @@ function nextQuestion() {
   const kind = session.exam ? session.examKinds[session.solved] : session.operation;
   const isLanguage = languageKinds.has(kind);
   session.question = isLanguage ? makeLanguageQuestion(kind) : makeQuestion(session.operation, session.table);
+  // Evita repetir una pregunta ya hecha en el mismo reto, mientras queden otras distintas.
+  for (let tries = 0; tries < 50 && session.seen.has(questionKey(session.question)); tries++) {
+    session.question = isLanguage ? makeLanguageQuestion(kind) : makeQuestion(session.operation, session.table);
+  }
+  session.seen.add(questionKey(session.question));
   setAnswerType(isLanguage);
   session.attempts = 0;
   session.answered = false;

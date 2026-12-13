@@ -151,7 +151,8 @@ export function makeNounClass(random = Math.random) {
 
 const COLLECTIVES = [
   ["Un rebaño", "ovejas"], ["Un equipo", "jugadores"], ["Una orquesta", "músicos"], ["Un bosque", "árboles"],
-  ["Un enjambre", "abejas"], ["Una flota", "barcos"], ["Una biblioteca", "libros"], ["Una manada", "lobos"]
+  ["Un enjambre", "abejas"], ["Una flota", "barcos"], ["Una biblioteca", "libros"], ["Una manada", "lobos"],
+  ["Un archipiélago", "islas"], ["Un ramo", "flores"]
 ];
 
 export function makeCollective(random = Math.random) {
@@ -282,7 +283,12 @@ const BOOK_ROLES = [
   ["Persona que hace los dibujos del libro", "ilustrador"],
   ["Persona que pasa el libro a otro idioma", "traductor"],
   ["Empresa que publica el libro", "editorial"],
-  ["Serie de libros de una misma editorial que se parecen", "colección"]
+  ["Serie de libros de una misma editorial que se parecen", "colección"],
+  ["Persona que inventa la historia y la escribe", "autor"],
+  ["Persona que crea las imágenes que acompañan al texto", "ilustrador"],
+  ["Persona que cambia el texto de otro idioma al español", "traductor"],
+  ["Casa que imprime y vende el libro", "editorial"],
+  ["Grupo de libros de la misma editorial con un diseño parecido", "colección"]
 ];
 
 export function makeBookData(random = Math.random) {
@@ -299,7 +305,8 @@ export function makeBookData(random = Math.random) {
 
 const ANIMAL_QUALITIES = [
   ["El ratón", "ingenio"], ["El búho", "sabiduría"], ["El perro", "fidelidad"], ["El león", "fuerza"],
-  ["La hormiga", "esfuerzo"], ["La tortuga", "paciencia"], ["El zorro", "astucia"], ["La abeja", "trabajo"]
+  ["La hormiga", "esfuerzo"], ["La tortuga", "paciencia"], ["El zorro", "astucia"], ["La abeja", "trabajo"],
+  ["La liebre", "velocidad"], ["El pavo real", "vanidad"]
 ];
 
 export function makeAnimalQuality(random = Math.random) {
@@ -317,7 +324,10 @@ export function makeAnimalQuality(random = Math.random) {
 const FABLE_TERMS = [
   ["Historia con animales que piensan, hablan y actúan como personas", "fábula"],
   ["Enseñanza que aparece al final de una fábula", "moraleja"],
-  ["Personajes principales de una historia", "protagonistas"]
+  ["Personajes principales de una historia", "protagonistas"],
+  ["Relato breve con animales que hablan y enseñan algo", "fábula"],
+  ["Frase final que nos da un consejo para la vida", "moraleja"],
+  ["Personajes que más importan en una historia", "protagonistas"]
 ];
 
 export function makeFable(random = Math.random) {
