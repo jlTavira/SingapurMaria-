@@ -1,3 +1,5 @@
+import { LANGUAGE_KINDS } from "./language.js";
+
 export const ROUND_SIZE = 10;
 
 export function makeSequence(random = Math.random) {
@@ -12,7 +14,7 @@ export function makeSequence(random = Math.random) {
 }
 
 export const WORKSHEET_KINDS = ["missingFactor", "repeatedSum", "table", "operation", "chain", "combined", "tens", "twoDigit"];
-export const KINDS = ["multiply", "divide", "sequence", ...WORKSHEET_KINDS];
+export const KINDS = ["multiply", "divide", "sequence", ...WORKSHEET_KINDS, ...LANGUAGE_KINDS];
 
 const pick = (random, min, max) => min + Math.floor(random() * (max - min + 1));
 

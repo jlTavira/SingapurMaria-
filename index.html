@@ -43,7 +43,7 @@
           </button>
           <button class="activity subject-card subject-language" type="button" data-subject="language">
             <span class="activity-icon" aria-hidden="true">Aa</span>
-            <span><strong>Lengua</strong><small class="subject-status">Próximamente</small></span>
+            <span><strong>Lengua</strong><small>Ortografía, diccionario y teoría</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
           <button class="activity subject-card subject-science" type="button" data-subject="science">
@@ -168,6 +168,56 @@
           </select>
         </div>
         <p class="home-note"><span aria-hidden="true">♥</span> Aquí aprendemos a nuestro ritmo. ¡Equivocarse también ayuda!</p>
+      </section>
+
+      <section id="language" class="screen" hidden>
+        <button class="text-button subject-back" id="language-subjects" type="button">← Elegir materia</button>
+        <div class="section-heading">
+          <div><p class="eyebrow">LENGUA</p><h2>Practica ortografía y diccionario</h2></div>
+        </div>
+        <div class="activity-grid">
+          <button class="activity multiply" type="button" data-language="spelling">
+            <span class="activity-icon" aria-hidden="true">z c</span>
+            <span><strong>Ortografía: z, c, qu</strong><small>Completa la palabra</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity divide" type="button" data-language="alphabetical">
+            <span class="activity-icon" aria-hidden="true">A-Z</span>
+            <span><strong>Orden alfabético</strong><small>¿Cuál va primero o última?</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity mixed" type="button" data-language="guideWords">
+            <span class="activity-icon" aria-hidden="true">📖</span>
+            <span><strong>Palabras guía</strong><small>Las de arriba en el diccionario</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity sequence" type="button" id="open-theory">
+            <span class="activity-icon" aria-hidden="true">✎</span>
+            <span><strong>Teoría</strong><small>Fichas de estudio</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="theory" class="screen" hidden>
+        <button class="text-button" id="theory-back" type="button">← Volver a Lengua</button>
+        <div class="section-heading"><div><p class="eyebrow">FICHAS DE ESTUDIO</p><h2>Lo que necesito recordar</h2></div></div>
+        <article class="card theory-card">
+          <h3>Za, zo, zu, ce, ci</h3>
+          <p>El sonido <strong>z</strong> se escribe con <strong>z</strong> delante de <strong>a, o, u</strong> (taza, zorro, zueco) y con <strong>c</strong> delante de <strong>e, i</strong> (cena, vecino).</p>
+        </article>
+        <article class="card theory-card">
+          <h3>Ca, co, cu, que, qui</h3>
+          <p>El sonido <strong>k</strong> se escribe con <strong>c</strong> delante de <strong>a, o, u</strong> (caballo, cometa, cuna) y con <strong>qu</strong> delante de <strong>e, i</strong> (queso, rosquilla).</p>
+        </article>
+        <article class="card theory-card">
+          <h3>El abecedario y el orden alfabético</h3>
+          <p>El abecedario tiene 27 letras: a b c d e f g h i j k l m n ñ o p q r s t u v w x y z. Poner palabras en <strong>orden alfabético</strong> es colocarlas siguiendo ese orden. Si dos palabras empiezan igual, se mira la segunda letra, y así sucesivamente.</p>
+        </article>
+        <article class="card theory-card">
+          <h3>El diccionario</h3>
+          <p>En el diccionario las palabras están en orden alfabético y se explica su significado. Las <strong>palabras guía</strong> son la primera y la última que aparecen en una página, y se ven arriba. Una <strong>acepción</strong> es cada uno de los significados de una palabra, y va marcada con un número.</p>
+        </article>
       </section>
 
       <section id="game" class="screen" hidden>

@@ -25,7 +25,9 @@ La primera visita requiere conexión. Espera a que termine el aviso de preparaci
 
 Cada aventura tiene 10 retos y permite reintentar sin límite. La división siempre es exacta. La tabla elegida es el factor en multiplicaciones y el divisor en divisiones; se usan factores del 1 al 10. La tabla elegida también se aplica a «Factor que falta» y «Sumas repetidas».
 
-La carpeta local `ejercicios/` (fotos de referencia por materia) está en `.gitignore` y no se publica.
+La carpeta local `ejercicios/` (fotos y PDF de referencia por materia) está en `.gitignore` y no se publica.
+
+Lengua incluye tres actividades con respuesta escrita (ortografía de z, c y qu; orden alfabético; palabras guía del diccionario) y unas fichas de teoría. Los ejercicios son originales: se inspiran en los temas del libro, no copian sus textos.
 
 Las series muestran cinco números entre 0 y 100, con un hueco en una posición variable. Son ascendentes o descendentes, con un salto constante del 1 al 10. La selección de tabla no afecta a las series ni las incluye en «Un poco de todo».
 

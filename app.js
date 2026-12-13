@@ -1,9 +1,12 @@
 import { ROUND_SIZE, KINDS, WORKSHEET_KINDS, makeQuestion, emptyProgress, normalizeProgress, recordSolved } from "./math.js";
+import { LANGUAGE_KINDS, makeLanguageQuestion, isCorrectText } from "./language.js";
 
 const $ = id => document.getElementById(id);
-const screens = ["subjects", "subject-preview", "home", "game", "finish", "parent"];
+const screens = ["subjects", "subject-preview", "home", "language", "theory", "game", "finish", "parent"];
 const storageKey = "aventura-maria-progreso-v1";
 const worksheetKinds = new Set(WORKSHEET_KINDS);
+const languageKinds = new Set(LANGUAGE_KINDS);
+const languageLabels = { spelling: "ORTOGRAFÍA", alphabetical: "ORDEN ALFABÉTICO", guideWords: "PALABRAS GUÍA" };
 const worksheetInfo = {
   missingFactor: { label: "FACTOR QUE FALTA", explanation: () => "Escribe el factor que falta para que la multiplicación sea correcta." },
   repeatedSum: { label: "SUMAS REPETIDAS", explanation: q => `Mira la suma: ${q.sum}. ¿Cuántas veces se repite el ${q.factor}?` },
@@ -33,10 +36,10 @@ const progressLabels = {
   multiply: "Multiplicaciones", divide: "Divisiones", sequence: "Series",
   missingFactor: "Factor que falta", repeatedSum: "Sumas repetidas", table: "Completa la tabla",
   operation: "¿Qué número falta?", chain: "Cadenas de operaciones", combined: "Operaciones combinadas",
-  tens: "Por 10 y por 100", twoDigit: "Números grandes"
+  tens: "Por 10 y por 100", twoDigit: "Números grandes",
+  spelling: "Ortografía (z, c, qu)", alphabetical: "Orden alfabético", guideWords: "Palabras guía"
 };
 const subjectNames = {
-  language: "Lengua",
   science: "Ciencias Naturales",
   social: "Ciencias Sociales",
   english: "Inglés"
@@ -76,15 +79,59 @@ function saveProgress() {
   }
 }
 
-function startGame(operation) {
+function startGame(operation, origin = "home") {
   const selectedTable = $("table").value;
-  session = { operation, table: selectedTable === "all" ? "all" : Number(selectedTable), solved: 0, firstTry: 0 };
+  session = { operation, origin, table: selectedTable === "all" ? "all" : Number(selectedTable), solved: 0, firstTry: 0 };
   showScreen("game");
   nextQuestion();
 }
 
+function setAnswerType(text) {
+  const input = $("answer");
+  input.value = "";
+  if (text) {
+    input.type = "text";
+    input.inputMode = "text";
+    input.removeAttribute("min");
+    input.removeAttribute("max");
+    input.removeAttribute("step");
+    input.placeholder = "Escribe aquí";
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("spellcheck", "false");
+  } else {
+    input.type = "number";
+    input.inputMode = "numeric";
+    input.min = "0";
+    input.max = "1000";
+    input.step = "1";
+    input.placeholder = "?";
+  }
+}
+
+function renderLanguage(q) {
+  $("game-kind").textContent = languageLabels[q.kind];
+  $("question").textContent = q.kind === "spelling" ? q.prompt : q.title;
+  $("explanation").textContent = q.kind === "spelling" ? "Completa con z, c o qu y escribe las letras que faltan." : q.explanation;
+  const showWords = q.kind !== "spelling";
+  $("worksheet-visual").hidden = !showWords;
+  if (!showWords) return;
+  $("worksheet-title").textContent = q.kind === "alphabetical" ? "Estas son las palabras" : "Palabras de la misma página";
+  $("worksheet-caption").textContent = "Escribe la respuesta tal como aparece en la lista.";
+  const model = $("worksheet-model");
+  model.replaceChildren();
+  for (const word of q.words) {
+    const chip = document.createElement("span");
+    chip.className = "chain-item chain-number word-chip";
+    chip.textContent = word;
+    model.append(chip);
+  }
+  model.setAttribute("aria-label", `Palabras: ${q.words.join(", ")}.`);
+}
+
 function nextQuestion() {
-  session.question = makeQuestion(session.operation, session.table);
+  const isLanguage = languageKinds.has(session.operation);
+  session.question = isLanguage ? makeLanguageQuestion(session.operation) : makeQuestion(session.operation, session.table);
+  setAnswerType(isLanguage);
   session.attempts = 0;
   session.answered = false;
   const q = session.question;
@@ -97,9 +144,11 @@ function nextQuestion() {
   const hasWorksheetVisual = Boolean(info?.visualTitle);
   $("sequence-visual").hidden = !isSequence;
   $("worksheet-visual").hidden = !hasWorksheetVisual;
-  $("figures-section").hidden = isSequence || isWorksheet;
-  $("bar-section").hidden = isSequence || isWorksheet;
-  if (isSequence) {
+  $("figures-section").hidden = isSequence || isWorksheet || isLanguage;
+  $("bar-section").hidden = isSequence || isWorksheet || isLanguage;
+  if (isLanguage) {
+    renderLanguage(q);
+  } else if (isSequence) {
     $("game-kind").textContent = "SERIES NUMÉRICAS";
     $("question").textContent = "¿Qué número falta?";
     $("explanation").textContent = "Completa el hueco para continuar la serie.";
@@ -244,7 +293,11 @@ $("answer-form").addEventListener("submit", event => {
   event.preventDefault();
   if (session.answered || !$("answer").validity.valid) return;
   session.attempts++;
-  if (Number($("answer").value) !== session.question.answer) {
+  const isLanguage = languageKinds.has(session.question.kind);
+  const correct = isLanguage
+    ? isCorrectText(session.question, $("answer").value)
+    : Number($("answer").value) === session.question.answer;
+  if (!correct) {
     $("feedback").textContent = session.question.kind === "multiply" || session.question.kind === "divide"
       ? "Casi, ¡vamos a intentarlo otra vez! Cuenta las figuras con calma."
       : "Casi, ¡vamos a intentarlo otra vez! Observa con calma.";
@@ -281,11 +334,21 @@ $("next").addEventListener("click", () => {
 document.querySelectorAll("[data-operation]").forEach(button => {
   button.addEventListener("click", () => startGame(button.dataset.operation));
 });
+document.querySelectorAll("[data-language]").forEach(button => {
+  button.addEventListener("click", () => startGame(button.dataset.language, "language"));
+});
+$("open-theory").addEventListener("click", () => showScreen("theory"));
+$("theory-back").addEventListener("click", () => showScreen("language"));
+$("language-subjects").addEventListener("click", () => showScreen("subjects"));
 document.querySelectorAll("[data-subject]").forEach(button => {
   button.addEventListener("click", () => {
     const subject = button.dataset.subject;
     if (subject === "math") {
       showScreen("home");
+      return;
+    }
+    if (subject === "language") {
+      showScreen("language");
       return;
     }
     const name = subjectNames[subject];
@@ -297,8 +360,8 @@ document.querySelectorAll("[data-subject]").forEach(button => {
 $("home-subjects").addEventListener("click", () => showScreen("subjects"));
 $("preview-back").addEventListener("click", () => showScreen("subjects"));
 $("preview-math").addEventListener("click", () => showScreen("home"));
-$("game-exit").addEventListener("click", () => showScreen("home"));
-$("finish-home").addEventListener("click", () => showScreen("home"));
+$("game-exit").addEventListener("click", () => showScreen(session.origin));
+$("finish-home").addEventListener("click", () => showScreen(session.origin));
 
 $("parent-open").addEventListener("click", () => {
   parentReturnScreen = activeScreen;
