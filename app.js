@@ -1,14 +1,23 @@
 import { ROUND_SIZE, makeQuestion, emptyProgress, normalizeProgress, recordSolved } from "./math.js";
 
 const $ = id => document.getElementById(id);
-const screens = ["home", "game", "finish", "parent"];
+const screens = ["subjects", "subject-preview", "home", "game", "finish", "parent"];
 const storageKey = "aventura-maria-progreso-v1";
+const subjectNames = {
+  language: "Lengua",
+  science: "Ciencias Naturales",
+  social: "Ciencias Sociales",
+  english: "Inglés"
+};
+let activeScreen = "subjects";
+let parentReturnScreen = "subjects";
 let progress = emptyProgress();
 let session;
 let gateResult;
 
 function showScreen(name) {
   for (const screen of screens) $(screen).hidden = screen !== name;
+  activeScreen = name;
   window.scrollTo(0, 0);
 }
 
@@ -180,10 +189,27 @@ $("next").addEventListener("click", () => {
 document.querySelectorAll("[data-operation]").forEach(button => {
   button.addEventListener("click", () => startGame(button.dataset.operation));
 });
+document.querySelectorAll("[data-subject]").forEach(button => {
+  button.addEventListener("click", () => {
+    const subject = button.dataset.subject;
+    if (subject === "math") {
+      showScreen("home");
+      return;
+    }
+    const name = subjectNames[subject];
+    if (!name) throw new Error(`Materia desconocida: ${subject}`);
+    $("preview-subject").textContent = name;
+    showScreen("subject-preview");
+  });
+});
+$("home-subjects").addEventListener("click", () => showScreen("subjects"));
+$("preview-back").addEventListener("click", () => showScreen("subjects"));
+$("preview-math").addEventListener("click", () => showScreen("home"));
 $("game-exit").addEventListener("click", () => showScreen("home"));
 $("finish-home").addEventListener("click", () => showScreen("home"));
 
 $("parent-open").addEventListener("click", () => {
+  parentReturnScreen = activeScreen;
   const a = 20 + Math.floor(Math.random() * 20);
   const b = 11 + Math.floor(Math.random() * 19);
   gateResult = a + b;
@@ -196,7 +222,7 @@ $("parent-open").addEventListener("click", () => {
   showScreen("parent");
   $("gate-answer").focus();
 });
-$("parent-back").addEventListener("click", () => showScreen("home"));
+$("parent-back").addEventListener("click", () => showScreen(parentReturnScreen));
 $("gate-form").addEventListener("submit", event => {
   event.preventDefault();
   if (!$("gate-answer").validity.valid) return;

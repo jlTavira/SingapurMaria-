@@ -1,6 +1,8 @@
 # La aventura de María
 
-Prototipo gratuito para practicar multiplicaciones, divisiones y series numéricas en móvil o tablet Android. Es una aplicación web instalable (PWA), no un APK. No tiene anuncios, cuentas, compras ni servicios de pago.
+Prototipo gratuito con una pantalla para elegir entre Matemáticas, Lengua, Ciencias Naturales, Ciencias Sociales e Inglés. Las actividades disponibles actualmente son de Matemáticas: multiplicaciones, divisiones y series numéricas. Es una aplicación web instalable (PWA), no un APK. No tiene anuncios, cuentas, compras ni servicios de pago.
+
+Las otras materias aparecen como próximas; la pantalla y la navegación ya están preparadas para añadir sus actividades más adelante.
 
 ## Probar en este ordenador
 

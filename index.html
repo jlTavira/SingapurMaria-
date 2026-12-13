@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#4459be">
-  <meta name="description" content="Practica multiplicaciones, divisiones y series numéricas jugando.">
+  <meta name="description" content="Elige entre Matemáticas, Lengua, Ciencias Naturales, Ciencias Sociales e Inglés. Las actividades de Matemáticas ya están disponibles.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -23,7 +23,60 @@
     <div id="storage-warning" class="notice warning" role="alert" hidden>No se puede guardar el progreso en este dispositivo. Puedes jugar, pero los resultados podrían perderse.</div>
     <div id="offline-warning" class="notice warning" role="alert" hidden>No se ha podido preparar el uso sin conexión. Abre la aplicación con internet e inténtalo de nuevo.</div>
     <main>
-      <section id="home" class="screen">
+      <section id="subjects" class="screen">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">¡APRENDER ES UNA AVENTURA!</p>
+            <h1>Hola, María<span class="wave" aria-hidden="true"> ✨</span></h1>
+            <p class="hero-copy">Elige una materia y encuentra una aventura para aprender a tu ritmo.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><span>✦</span><strong>✎</strong><span>♥</span></div>
+        </div>
+        <div class="section-heading">
+          <div><p class="eyebrow">ELIGE TU MATERIA</p><h2>¿Qué exploramos hoy?</h2></div>
+        </div>
+        <div class="subject-grid">
+          <button class="activity subject-card subject-math" type="button" data-subject="math">
+            <span class="activity-icon" aria-hidden="true">×÷</span>
+            <span><strong>Matemáticas</strong><small>Multiplica, divide y descubre series</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity subject-card subject-language" type="button" data-subject="language">
+            <span class="activity-icon" aria-hidden="true">Aa</span>
+            <span><strong>Lengua</strong><small class="subject-status">Próximamente</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity subject-card subject-science" type="button" data-subject="science">
+            <span class="activity-icon" aria-hidden="true">✦</span>
+            <span><strong>Ciencias Naturales</strong><small class="subject-status">Próximamente</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity subject-card subject-social" type="button" data-subject="social">
+            <span class="activity-icon" aria-hidden="true">◎</span>
+            <span><strong>Ciencias Sociales</strong><small class="subject-status">Próximamente</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity subject-card subject-english" type="button" data-subject="english">
+            <span class="activity-icon" aria-hidden="true">EN</span>
+            <span><strong>Inglés</strong><small class="subject-status">Próximamente</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p class="home-note"><span aria-hidden="true">♥</span> Cada materia tendrá sus propias aventuras.</p>
+      </section>
+
+      <section id="subject-preview" class="screen" hidden>
+        <button class="text-button" id="preview-back" type="button">← Volver a las materias</button>
+        <div class="subject-preview card">
+          <p class="eyebrow">MATERIA EN PREPARACIÓN</p>
+          <h1 id="preview-subject"></h1>
+          <p>Estamos preparando aventuras para esta materia. Mientras tanto, puedes explorar las actividades de Matemáticas.</p>
+          <button class="primary" id="preview-math" type="button">Ir a Matemáticas</button>
+        </div>
+      </section>
+
+      <section id="home" class="screen" hidden>
+        <button class="text-button subject-back" id="home-subjects" type="button">← Elegir materia</button>
         <div class="hero">
           <div>
             <p class="eyebrow">¡APRENDER ES UNA AVENTURA!</p>
