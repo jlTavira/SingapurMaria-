@@ -6,7 +6,12 @@ const screens = ["subjects", "subject-preview", "home", "language", "theory", "g
 const storageKey = "aventura-maria-progreso-v1";
 const worksheetKinds = new Set(WORKSHEET_KINDS);
 const languageKinds = new Set(LANGUAGE_KINDS);
-const languageLabels = { spelling: "ORTOGRAFÍA", alphabetical: "ORDEN ALFABÉTICO", guideWords: "PALABRAS GUÍA" };
+const languageLabels = {
+  spelling: "ORTOGRAFÍA", alphabetical: "ORDEN ALFABÉTICO", guideWords: "PALABRAS GUÍA",
+  gSpelling: "ORTOGRAFÍA G", nounClass: "EL NOMBRE", collective: "NOMBRES COLECTIVOS",
+  article: "ARTÍCULOS", demonstrative: "DEMOSTRATIVOS", possessive: "POSESIVOS",
+  onomatopoeia: "ONOMATOPEYAS", storyPart: "PARTES DEL CUENTO"
+};
 const worksheetInfo = {
   missingFactor: { label: "FACTOR QUE FALTA", explanation: () => "Escribe el factor que falta para que la multiplicación sea correcta." },
   repeatedSum: { label: "SUMAS REPETIDAS", explanation: q => `Mira la suma: ${q.sum}. ¿Cuántas veces se repite el ${q.factor}?` },
@@ -37,7 +42,10 @@ const progressLabels = {
   missingFactor: "Factor que falta", repeatedSum: "Sumas repetidas", table: "Completa la tabla",
   operation: "¿Qué número falta?", chain: "Cadenas de operaciones", combined: "Operaciones combinadas",
   tens: "Por 10 y por 100", twoDigit: "Números grandes",
-  spelling: "Ortografía (z, c, qu)", alphabetical: "Orden alfabético", guideWords: "Palabras guía"
+  spelling: "Ortografía (z, c, qu)", alphabetical: "Orden alfabético", guideWords: "Palabras guía",
+  gSpelling: "Ortografía (g, gu, gü)", nounClass: "Nombres propios y comunes", collective: "Nombres colectivos",
+  article: "Artículos", demonstrative: "Demostrativos", possessive: "Posesivos",
+  onomatopoeia: "Onomatopeyas", storyPart: "Partes de un cuento"
 };
 const subjectNames = {
   science: "Ciencias Naturales",
@@ -110,9 +118,9 @@ function setAnswerType(text) {
 
 function renderLanguage(q) {
   $("game-kind").textContent = languageLabels[q.kind];
-  $("question").textContent = q.kind === "spelling" ? q.prompt : q.title;
-  $("explanation").textContent = q.kind === "spelling" ? "Completa con z, c o qu y escribe las letras que faltan." : q.explanation;
-  const showWords = q.kind !== "spelling";
+  $("question").textContent = q.showPrompt ? q.prompt : q.title;
+  $("explanation").textContent = q.showPrompt ? `${q.title}. ${q.explanation}` : q.explanation;
+  const showWords = Boolean(q.words);
   $("worksheet-visual").hidden = !showWords;
   if (!showWords) return;
   $("worksheet-title").textContent = q.kind === "alphabetical" ? "Estas son las palabras" : "Palabras de la misma página";

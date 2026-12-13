@@ -27,5 +27,31 @@ test("el orden alfabético y las palabras guía dan la palabra correcta", () => 
 test("la respuesta de texto ignora mayúsculas y espacios y exige las tildes", () => {
   assert.ok(isCorrectText({ answer: "pantalón" }, "  Pantalón "));
   assert.ok(!isCorrectText({ answer: "pantalón" }, "pantalon"));
-  assert.equal(LANGUAGE_KINDS.length, 3);
+  assert.equal(LANGUAGE_KINDS.length, 11);
+});
+
+test("g, gu y gü completan la palabra con el hueco correcto", () => {
+  for (let i = 0; i < 300; i++) {
+    const q = makeLanguageQuestion("gSpelling");
+    assert.ok(["g", "gu", "gü"].includes(q.answer));
+    assert.equal(q.prompt.replace(/_+/, q.answer), q.word);
+  }
+});
+
+test("todas las actividades de lengua generan pregunta con respuesta de texto", () => {
+  for (const kind of LANGUAGE_KINDS) {
+    for (let i = 0; i < 100; i++) {
+      const q = makeLanguageQuestion(kind);
+      assert.equal(q.kind, kind);
+      assert.ok(typeof q.answer === "string" && q.answer.length > 0);
+      assert.ok(q.prompt && q.title && q.explanation);
+    }
+  }
+});
+
+test("artículos, demostrativos y posesivos concuerdan", () => {
+  const q = makeLanguageQuestion("article", () => 0);
+  assert.equal(q.prompt, "___ gatos");
+  assert.equal(q.answer, "los");
+  assert.equal(makeLanguageQuestion("demonstrative", () => 0).answer, "estos");
 });

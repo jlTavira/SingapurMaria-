@@ -1,4 +1,7 @@
-export const LANGUAGE_KINDS = ["spelling", "alphabetical", "guideWords"];
+export const LANGUAGE_KINDS = [
+  "spelling", "alphabetical", "guideWords", "gSpelling", "nounClass", "collective",
+  "article", "demonstrative", "possessive", "onomatopoeia", "storyPart"
+];
 
 const SPELLING_WORDS = [
   ["za", "zapato"], ["za", "taza"], ["za", "plaza"], ["za", "zanahoria"], ["za", "cabeza"],
@@ -43,8 +46,9 @@ export function makeSpelling(random = Math.random) {
     prompt: shown,
     word,
     answer: gap,
+    showPrompt: true,
     title: "Completa la palabra",
-    explanation: "Escribe las letras que faltan: z, c o qu."
+    explanation: "Completa con z, c o qu y escribe las letras que faltan."
   };
 }
 
@@ -99,11 +103,194 @@ export function makeGuideWords(random = Math.random) {
   };
 }
 
+const G_WORDS = [
+  ["ga", "gato"], ["ga", "pagar"], ["ga", "regalo"], ["ga", "hormiga"],
+  ["go", "gorro"], ["go", "lago"], ["go", "algodón"], ["go", "mango"],
+  ["gu", "gusano"], ["gu", "agujero"], ["gu", "gusto"], ["gu", "ninguno"],
+  ["gue", "guerra"], ["gue", "hoguera"], ["gue", "manguera"], ["gue", "juguete"],
+  ["gui", "guitarra"], ["gui", "guirnalda"], ["gui", "seguir"], ["gui", "guisante"],
+  ["güe", "cigüeña"], ["güe", "lengüeta"], ["güe", "vergüenza"], ["güe", "agüero"],
+  ["güi", "pingüino"], ["güi", "lingüista"]
+];
+
+function gapForSyllable(syllable) {
+  return syllable.length === 3 ? syllable.slice(0, 2) : syllable[0];
+}
+
+export function makeGSpelling(random = Math.random) {
+  const [syllable, word] = pick(G_WORDS, random);
+  const gap = gapForSyllable(syllable);
+  const index = word.indexOf(syllable);
+  return {
+    kind: "gSpelling",
+    prompt: `${word.slice(0, index)}${"_".repeat(gap.length)}${word.slice(index + gap.length)}`,
+    word,
+    answer: gap,
+    showPrompt: true,
+    title: "Completa con g, gu o gü",
+    explanation: "g suena suave con a, o, u · gu con e, i · gü cuando la u se pronuncia (cigüeña)."
+  };
+}
+
+const PROPER_NOUNS = ["María", "Jaime", "Magdalena", "Pontevedra", "Madrid", "España", "Luna", "Pirineos", "Ebro", "Sevilla", "Daniel", "Lucía"];
+const COMMON_NOUNS = ["planta", "profesor", "maceta", "cuchara", "coche", "libro", "ciudad", "río", "niña", "perro", "mesa", "montaña"];
+
+export function makeNounClass(random = Math.random) {
+  const proper = random() < 0.5;
+  const word = pick(proper ? PROPER_NOUNS : COMMON_NOUNS, random);
+  return {
+    kind: "nounClass",
+    prompt: word,
+    answer: proper ? "propio" : "común",
+    showPrompt: true,
+    title: "¿Es un nombre propio o común?",
+    explanation: "Escribe propio o común. Los propios nombran a alguien o algo único y llevan mayúscula."
+  };
+}
+
+const COLLECTIVES = [
+  ["Un rebaño", "ovejas"], ["Un equipo", "jugadores"], ["Una orquesta", "músicos"], ["Un bosque", "árboles"],
+  ["Un enjambre", "abejas"], ["Una flota", "barcos"], ["Una biblioteca", "libros"], ["Una manada", "lobos"]
+];
+
+export function makeCollective(random = Math.random) {
+  const [collective, group] = pick(COLLECTIVES, random);
+  return {
+    kind: "collective",
+    prompt: `${collective} es un conjunto de…`,
+    answer: group,
+    showPrompt: true,
+    title: "Nombre colectivo: ¿de qué es un conjunto?",
+    explanation: "Un nombre colectivo nombra un grupo con una sola palabra. Escribe el nombre en plural."
+  };
+}
+
+const ARTICLE_NOUNS = [
+  ["gato", "m"], ["perro", "m"], ["libro", "m"], ["árbol", "m"], ["lápiz", "m"],
+  ["casa", "f"], ["mesa", "f"], ["flor", "f"], ["luna", "f"], ["serpiente", "f"]
+];
+const PLURALS = { gato: "gatos", perro: "perros", libro: "libros", árbol: "árboles", lápiz: "lápices", casa: "casas", mesa: "mesas", flor: "flores", luna: "lunas", serpiente: "serpientes" };
+const ARTICLES = {
+  determinado: { m: ["el", "los"], f: ["la", "las"] },
+  indeterminado: { m: ["un", "unos"], f: ["una", "unas"] }
+};
+
+export function makeArticle(random = Math.random) {
+  const [noun, gender] = pick(ARTICLE_NOUNS, random);
+  const type = random() < 0.5 ? "determinado" : "indeterminado";
+  const plural = random() < 0.5;
+  return {
+    kind: "article",
+    prompt: `___ ${plural ? PLURALS[noun] : noun}`,
+    answer: ARTICLES[type][gender][plural ? 1 : 0],
+    showPrompt: true,
+    title: `Escribe el artículo ${type}`,
+    explanation: "Determinados: el, la, los, las. Indeterminados: un, una, unos, unas. Concuerdan en género y número."
+  };
+}
+
+const DEMONSTRATIVES = {
+  cerca: { ms: "este", mp: "estos", fs: "esta", fp: "estas" },
+  media: { ms: "ese", mp: "esos", fs: "esa", fp: "esas" },
+  lejos: { ms: "aquel", mp: "aquellos", fs: "aquella", fp: "aquellas" }
+};
+const DISTANCE_LABEL = { cerca: "cerca", media: "a distancia media", lejos: "lejos" };
+
+export function makeDemonstrative(random = Math.random) {
+  const [noun, gender] = pick(ARTICLE_NOUNS, random);
+  const distance = pick(Object.keys(DEMONSTRATIVES), random);
+  const plural = random() < 0.5;
+  return {
+    kind: "demonstrative",
+    prompt: `___ ${plural ? PLURALS[noun] : noun} (${DISTANCE_LABEL[distance]})`,
+    answer: DEMONSTRATIVES[distance][`${gender}${plural ? "p" : "s"}`],
+    showPrompt: true,
+    title: "Escribe el demostrativo",
+    explanation: "Cerca: este, esta… · Media: ese, esa… · Lejos: aquel, aquella… Concuerdan en género y número."
+  };
+}
+
+const POSSESSIVES = [
+  ["Yo tengo un perro. ___ perro es cariñoso.", "mi"], ["Yo tengo libros. ___ libros son nuevos.", "mis"],
+  ["Tú tienes una casa. ___ casa es grande.", "tu"], ["Tú tienes gatos. ___ gatos duermen mucho.", "tus"],
+  ["Ella tiene una bici. ___ bici es roja.", "su"], ["Él tiene amigos. ___ amigos son simpáticos.", "sus"],
+  ["Nosotros tenemos un coche. ___ coche es azul.", "nuestro"], ["Nosotros tenemos una casa. ___ casa tiene jardín.", "nuestra"],
+  ["Nosotros tenemos primos. ___ primos viven lejos.", "nuestros"], ["Nosotros tenemos mascotas. ___ mascotas juegan.", "nuestras"],
+  ["Vosotros tenéis una casa. ___ casa es bonita.", "vuestra"], ["Vosotros tenéis perros. ___ perros ladran.", "vuestros"]
+];
+
+export function makePossessive(random = Math.random) {
+  const [prompt, answer] = pick(POSSESSIVES, random);
+  return {
+    kind: "possessive",
+    prompt,
+    answer,
+    showPrompt: true,
+    title: "Escribe el posesivo",
+    explanation: "Mi, tu, su, nuestro, vuestro… indican de quién es algo y concuerdan con lo poseído."
+  };
+}
+
+const ONOMATOPOEIAS = [
+  ["guau", "perro"], ["miau", "gato"], ["muuu", "vaca"], ["quiquiriquí", "gallo"], ["cuac", "pato"],
+  ["croac", "rana"], ["oink", "cerdo"], ["tic, tac", "reloj"], ["brum", "moto"], ["achís", "estornudo"],
+  ["ding, dong", "timbre"], ["pío", "pollito"]
+];
+
+export function makeOnomatopoeia(random = Math.random) {
+  const [sound, source] = pick(ONOMATOPOEIAS, random);
+  return {
+    kind: "onomatopoeia",
+    prompt: sound,
+    answer: source,
+    showPrompt: true,
+    title: "¿Quién o qué hace este sonido?",
+    explanation: "Las onomatopeyas imitan sonidos de animales, objetos o personas."
+  };
+}
+
+const STORY_PARTS = [
+  ["Había una vez una niña que vivía en una casa junto al mar.", "inicio"],
+  ["Érase un lobo hambriento que paseaba por el bosque una mañana de invierno.", "inicio"],
+  ["Hace mucho tiempo, en un pueblo pequeño, vivían tres hermanos.", "inicio"],
+  ["De repente, la puerta se cerró y el barco empezó a hundirse.", "nudo"],
+  ["Pero el zorro no podía llegar a las uvas por mucho que saltaba.", "nudo"],
+  ["Entonces la tormenta se hizo más fuerte y se perdieron en el bosque.", "nudo"],
+  ["Finalmente, el niño pidió perdón y todos volvieron a ser amigos.", "desenlace"],
+  ["Al final encontraron el camino a casa y cenaron juntos.", "desenlace"],
+  ["Desde aquel día, el pastor nunca volvió a mentir.", "desenlace"]
+];
+
+export function makeStoryPart(random = Math.random) {
+  const [sentence, part] = pick(STORY_PARTS, random);
+  return {
+    kind: "storyPart",
+    prompt: sentence,
+    answer: part,
+    showPrompt: true,
+    title: "¿Es el inicio, el nudo o el desenlace?",
+    explanation: "Inicio: quién, dónde y cuándo. Nudo: lo que ocurre y se complica. Desenlace: cómo termina."
+  };
+}
+
+const MAKERS = {
+  spelling: makeSpelling,
+  alphabetical: makeAlphabetical,
+  guideWords: makeGuideWords,
+  gSpelling: makeGSpelling,
+  nounClass: makeNounClass,
+  collective: makeCollective,
+  article: makeArticle,
+  demonstrative: makeDemonstrative,
+  possessive: makePossessive,
+  onomatopoeia: makeOnomatopoeia,
+  storyPart: makeStoryPart
+};
+
 export function makeLanguageQuestion(kind, random = Math.random) {
-  if (kind === "spelling") return makeSpelling(random);
-  if (kind === "alphabetical") return makeAlphabetical(random);
-  if (kind === "guideWords") return makeGuideWords(random);
-  throw new Error(`Actividad de lengua desconocida: ${kind}`);
+  const maker = MAKERS[kind];
+  if (!maker) throw new Error(`Actividad de lengua desconocida: ${kind}`);
+  return maker(random);
 }
 
 export function normalizeText(text) {
