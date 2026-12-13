@@ -1,8 +1,40 @@
-import { ROUND_SIZE, makeQuestion, emptyProgress, normalizeProgress, recordSolved } from "./math.js";
+import { ROUND_SIZE, KINDS, WORKSHEET_KINDS, makeQuestion, emptyProgress, normalizeProgress, recordSolved } from "./math.js";
 
 const $ = id => document.getElementById(id);
 const screens = ["subjects", "subject-preview", "home", "game", "finish", "parent"];
 const storageKey = "aventura-maria-progreso-v1";
+const worksheetKinds = new Set(WORKSHEET_KINDS);
+const worksheetInfo = {
+  missingFactor: { label: "FACTOR QUE FALTA", explanation: () => "Escribe el factor que falta para que la multiplicación sea correcta." },
+  repeatedSum: { label: "SUMAS REPETIDAS", explanation: q => `Mira la suma: ${q.sum}. ¿Cuántas veces se repite el ${q.factor}?` },
+  table: {
+    label: "COMPLETA LA TABLA",
+    explanation: () => "Multiplica el número de la fila por el número de la columna.",
+    visualTitle: "Observa la tabla",
+    visualCaption: "La casilla con interrogación está en una fila y una columna: multiplícalas."
+  },
+  operation: {
+    label: "¿QUÉ NÚMERO FALTA?",
+    explanation: () => "Descubre qué número hay que usar para pasar del primer número al segundo.",
+    visualTitle: "Observa la operación",
+    visualCaption: "La flecha lleva del primer número al segundo."
+  },
+  chain: {
+    label: "CADENAS DE OPERACIONES",
+    explanation: () => "Aplica cada operación al número anterior, de izquierda a derecha.",
+    visualTitle: "Sigue la cadena",
+    visualCaption: "Cada recuadro con una operación cambia el número."
+  },
+  combined: { label: "OPERACIONES COMBINADAS", explanation: () => "Haz primero la multiplicación y después las sumas y restas, de izquierda a derecha." },
+  tens: { label: "POR 10 Y POR 100", explanation: q => `Al multiplicar por ${q.power}, piensa en cuántos ceros se añaden.` },
+  twoDigit: { label: "NÚMEROS GRANDES", explanation: () => "Multiplica las decenas y las unidades por separado y suma los resultados." }
+};
+const progressLabels = {
+  multiply: "Multiplicaciones", divide: "Divisiones", sequence: "Series",
+  missingFactor: "Factor que falta", repeatedSum: "Sumas repetidas", table: "Completa la tabla",
+  operation: "¿Qué número falta?", chain: "Cadenas de operaciones", combined: "Operaciones combinadas",
+  tens: "Por 10 y por 100", twoDigit: "Números grandes"
+};
 const subjectNames = {
   language: "Lengua",
   science: "Ciencias Naturales",
@@ -60,14 +92,27 @@ function nextQuestion() {
   document.querySelector(".progress-track").setAttribute("aria-valuenow", session.solved);
   $("progress-fill").style.width = `${session.solved / ROUND_SIZE * 100}%`;
   const isSequence = q.kind === "sequence";
+  const isWorksheet = worksheetKinds.has(q.kind);
+  const info = worksheetInfo[q.kind];
+  const hasWorksheetVisual = Boolean(info?.visualTitle);
   $("sequence-visual").hidden = !isSequence;
-  $("figures-section").hidden = isSequence;
-  $("bar-section").hidden = isSequence;
+  $("worksheet-visual").hidden = !hasWorksheetVisual;
+  $("figures-section").hidden = isSequence || isWorksheet;
+  $("bar-section").hidden = isSequence || isWorksheet;
   if (isSequence) {
     $("game-kind").textContent = "SERIES NUMÉRICAS";
     $("question").textContent = "¿Qué número falta?";
     $("explanation").textContent = "Completa el hueco para continuar la serie.";
     renderSequence(q);
+  } else if (isWorksheet) {
+    $("game-kind").textContent = info.label;
+    $("question").textContent = q.prompt;
+    $("explanation").textContent = info.explanation(q);
+    if (hasWorksheetVisual) {
+      $("worksheet-title").textContent = info.visualTitle;
+      $("worksheet-caption").textContent = info.visualCaption;
+      renderWorksheet(q);
+    }
   } else {
     $("game-kind").textContent = q.kind === "multiply" ? "MULTIPLICAR" : "DIVIDIR";
     $("question").textContent = `${q.left} ${q.kind === "multiply" ? "×" : "÷"} ${q.right} = ?`;
@@ -83,6 +128,53 @@ function nextQuestion() {
   $("feedback").className = "feedback";
   $("next").hidden = true;
   $("answer").focus();
+}
+
+function renderWorksheet(q) {
+  const model = $("worksheet-model");
+  model.replaceChildren();
+  if (q.kind === "table") {
+    const grid = document.createElement("table");
+    grid.className = "worksheet-table";
+    const head = grid.insertRow();
+    for (const text of ["×", ...q.cols]) {
+      const cell = document.createElement("th");
+      cell.textContent = String(text);
+      head.append(cell);
+    }
+    q.rows.forEach((row, rowIndex) => {
+      const tr = grid.insertRow();
+      const rowHead = document.createElement("th");
+      rowHead.textContent = String(row);
+      tr.append(rowHead);
+      q.cols.forEach((col, colIndex) => {
+        const cell = tr.insertCell();
+        const missing = rowIndex === q.missing.row && colIndex === q.missing.col;
+        cell.textContent = missing ? "?" : String(row * col);
+        if (missing) cell.className = "missing";
+      });
+    });
+    model.append(grid);
+    const cells = q.rows.map(row => q.cols.map(col => `${row} por ${col}`));
+    model.setAttribute("aria-label", `Tabla de multiplicar con filas ${q.rows.join(", ")} y columnas ${q.cols.join(", ")}. Falta ${cells[q.missing.row][q.missing.col]}.`);
+    return;
+  }
+  const spoken = [];
+  for (const item of q.model) {
+    const box = document.createElement("span");
+    const label = item.operator ? `${item.operator}${item.text}` : item.text;
+    box.className = `chain-item ${item.type === "operation" ? "chain-op" : "chain-number"}${item.missing ? " missing" : ""}`;
+    box.textContent = item.missing && item.operator ? `${item.operator}?` : label;
+    spoken.push(item.missing ? "número que falta" : label);
+    model.append(box);
+    if (item !== q.model.at(-1)) {
+      const arrow = document.createElement("span");
+      arrow.className = "chain-arrow";
+      arrow.textContent = "→";
+      model.append(arrow);
+    }
+  }
+  model.setAttribute("aria-label", `${spoken.join(", ")}.`);
 }
 
 function renderSequence(q) {
@@ -153,9 +245,9 @@ $("answer-form").addEventListener("submit", event => {
   if (session.answered || !$("answer").validity.valid) return;
   session.attempts++;
   if (Number($("answer").value) !== session.question.answer) {
-    $("feedback").textContent = session.question.kind === "sequence"
-      ? "Casi, ¡vamos a intentarlo otra vez! Observa los saltos con calma."
-      : "Casi, ¡vamos a intentarlo otra vez! Cuenta las figuras con calma.";
+    $("feedback").textContent = session.question.kind === "multiply" || session.question.kind === "divide"
+      ? "Casi, ¡vamos a intentarlo otra vez! Cuenta las figuras con calma."
+      : "Casi, ¡vamos a intentarlo otra vez! Observa con calma.";
     $("feedback").className = "feedback try-again";
     $("answer").select();
     return;
@@ -237,11 +329,14 @@ $("gate-form").addEventListener("submit", event => {
 });
 
 function renderProgress() {
-  const { multiply, divide, sequence, sessions } = progress;
-  $("stat-completed").textContent = multiply.solved + divide.solved + sequence.solved;
-  $("stat-first").textContent = multiply.firstTry + divide.firstTry + sequence.firstTry;
-  $("stat-sessions").textContent = sessions;
-  $("stat-details").textContent = `Multiplicaciones: ${multiply.solved} resueltas (${multiply.firstTry} al primer intento). Divisiones: ${divide.solved} resueltas (${divide.firstTry} al primer intento). Series: ${sequence.solved} resueltas (${sequence.firstTry} al primer intento).`;
+  const entries = KINDS.map(kind => ({ label: progressLabels[kind], ...progress[kind] }));
+  $("stat-completed").textContent = entries.reduce((total, item) => total + item.solved, 0);
+  $("stat-first").textContent = entries.reduce((total, item) => total + item.firstTry, 0);
+  $("stat-sessions").textContent = progress.sessions;
+  const started = entries.filter(item => item.solved > 0);
+  $("stat-details").textContent = started.length
+    ? started.map(item => `${item.label}: ${item.solved} resueltas (${item.firstTry} al primer intento).`).join(" ")
+    : "Todavía no hay retos resueltos.";
 }
 
 $("reset-progress").addEventListener("click", () => { $("reset-confirm").hidden = false; });

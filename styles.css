@@ -86,6 +86,19 @@ footer { color: #a4abc5; font-size: 12px; text-align: center; padding: 25px 0 32
 .sequence-model { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; max-width: 500px; margin: 18px auto; }
 .sequence-item { display: grid; place-items: center; min-height: 55px; border-radius: 12px; background: #f5dfec; color: #864468; font-size: clamp(18px, 5vw, 25px); font-weight: bold; }
 .sequence-item.missing { border: 2px dashed #b86f98; background: white; }
+.worksheet-section { background: #fff9ec; }
+.worksheet-model { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 15px auto 0; max-width: 560px; }
+.chain-item { display: grid; place-items: center; min-width: 52px; min-height: 52px; padding: 0 10px; border-radius: 12px; font-size: 22px; font-weight: bold; }
+.chain-number { background: #fbe9c4; color: #8a5c14; }
+.chain-op { background: white; border: 2px solid #e9b867; color: #a46a14; }
+.chain-item.missing { border: 2px dashed #b8791f; background: white; }
+.chain-arrow { color: #c9a35a; font-weight: bold; }
+.worksheet-table { border-collapse: separate; border-spacing: 5px; margin: 0 auto; font-size: 20px; font-weight: bold; }
+.worksheet-table th, .worksheet-table td { min-width: 48px; height: 48px; border-radius: 10px; text-align: center; }
+.worksheet-table th { background: #f6d894; color: #8a5c14; }
+.worksheet-table td { background: #fbe9c4; color: #7a5413; }
+.worksheet-table td.missing { border: 2px dashed #b8791f; background: white; }
+.extra-heading { margin-top: 36px; }
 form label { display: block; color: #667398; font-size: 14px; font-weight: bold; margin-bottom: 10px; }
 .answer-row { display: flex; justify-content: center; gap: 10px; }
 .answer-row input { width: 110px; text-align: center; font-size: 20px; }

@@ -1,6 +1,7 @@
 # La aventura de María
 
-Prototipo gratuito con una pantalla para elegir entre Matemáticas, Lengua, Ciencias Naturales, Ciencias Sociales e Inglés. Las actividades disponibles actualmente son de Matemáticas: multiplicaciones, divisiones y series numéricas. Es una aplicación web instalable (PWA), no un APK. No tiene anuncios, cuentas, compras ni servicios de pago.
+
+Prototipo gratuito con una pantalla para elegir entre Matemáticas, Lengua, Ciencias Naturales, Ciencias Sociales e Inglés. Las actividades disponibles actualmente son de Matemáticas: multiplicaciones, divisiones, series numéricas y ocho tipos de ejercicio de cuaderno (factor que falta, sumas repetidas, completa la tabla, qué número falta, cadenas de operaciones, operaciones combinadas, por 10 y por 100, y números grandes). Es una aplicación web instalable (PWA), no un APK. No tiene anuncios, cuentas, compras ni servicios de pago.
 
 Las otras materias aparecen como próximas; la pantalla y la navegación ya están preparadas para añadir sus actividades más adelante.
 
@@ -22,7 +23,9 @@ La primera visita requiere conexión. Espera a que termine el aviso de preparaci
 
 ## Progreso y privacidad
 
-Cada aventura tiene 10 retos y permite reintentar sin límite. La división siempre es exacta. La tabla elegida es el factor en multiplicaciones y el divisor en divisiones; se usan factores del 1 al 10.
+Cada aventura tiene 10 retos y permite reintentar sin límite. La división siempre es exacta. La tabla elegida es el factor en multiplicaciones y el divisor en divisiones; se usan factores del 1 al 10. La tabla elegida también se aplica a «Factor que falta» y «Sumas repetidas».
+
+La carpeta local `ejercicios/` (fotos de referencia por materia) está en `.gitignore` y no se publica.
 
 Las series muestran cinco números entre 0 y 100, con un hueco en una posición variable. Son ascendentes o descendentes, con un salto constante del 1 al 10. La selección de tabla no afecta a las series ni las incluye en «Un poco de todo».
 

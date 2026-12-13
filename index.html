@@ -111,8 +111,53 @@
             <span class="arrow" aria-hidden="true">→</span>
           </button>
         </div>
+        <div class="section-heading extra-heading">
+          <div><p class="eyebrow">MÁS RETOS</p><h2>Del cuaderno de multiplicar</h2></div>
+        </div>
+        <div class="activity-grid">
+          <button class="activity multiply" type="button" data-operation="missingFactor">
+            <span class="activity-icon" aria-hidden="true">×?</span>
+            <span><strong>Factor que falta</strong><small>4 × ? = 12</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity divide" type="button" data-operation="repeatedSum">
+            <span class="activity-icon" aria-hidden="true">+++</span>
+            <span><strong>Sumas repetidas</strong><small>De sumar a multiplicar</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity mixed" type="button" data-operation="table">
+            <span class="activity-icon" aria-hidden="true">▦</span>
+            <span><strong>Completa la tabla</strong><small>Busca el número de la casilla</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity sequence" type="button" data-operation="operation">
+            <span class="activity-icon" aria-hidden="true">+?</span>
+            <span><strong>¿Qué número falta?</strong><small>Suma, resta o multiplica</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity multiply" type="button" data-operation="chain">
+            <span class="activity-icon" aria-hidden="true">→→</span>
+            <span><strong>Cadenas de operaciones</strong><small>Sigue el camino paso a paso</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity divide" type="button" data-operation="combined">
+            <span class="activity-icon" aria-hidden="true">×+−</span>
+            <span><strong>Operaciones combinadas</strong><small>Multiplica, suma y resta</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity mixed" type="button" data-operation="tens">
+            <span class="activity-icon" aria-hidden="true">×10</span>
+            <span><strong>Por 10 y por 100</strong><small>Descubre el truco de los ceros</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity sequence" type="button" data-operation="twoDigit">
+            <span class="activity-icon" aria-hidden="true">21×</span>
+            <span><strong>Números grandes</strong><small>Multiplica por 2 o por 3</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
         <div class="table-setting">
-          <label for="table">¿Qué tabla quieres practicar en multiplicaciones y divisiones?</label>
+          <label for="table">¿Qué tabla quieres practicar? (multiplicaciones, divisiones, factor que falta y sumas repetidas)</label>
           <select id="table">
             <option value="all">Todas, del 2 al 10</option>
             <option value="2">Tabla del 2</option><option value="3">Tabla del 3</option>
@@ -138,6 +183,11 @@
             <div id="sequence-model" class="sequence-model" role="img"></div>
             <p>Busca el salto usando los números que sí puedes ver.</p>
           </div>
+          <div id="worksheet-visual" class="visual-section worksheet-section" hidden>
+            <h2 id="worksheet-title"></h2>
+            <p id="worksheet-caption"></p>
+            <div id="worksheet-model" class="worksheet-model" role="img"></div>
+          </div>
           <div id="figures-section" class="visual-section">
             <h2>Observa las figuras</h2>
             <p id="visual-caption"></p>
@@ -152,7 +202,7 @@
           <form id="answer-form">
             <label for="answer">Tu respuesta</label>
             <div class="answer-row">
-              <input id="answer" name="answer" type="number" inputmode="numeric" min="0" max="100" step="1" required autocomplete="off" placeholder="?">
+              <input id="answer" name="answer" type="number" inputmode="numeric" min="0" max="1000" step="1" required autocomplete="off" placeholder="?">
               <button class="primary" type="submit">Comprobar</button>
             </div>
           </form>
