@@ -1,5 +1,5 @@
 import { ROUND_SIZE, KINDS, WORKSHEET_KINDS, makeQuestion, emptyProgress, normalizeProgress, recordSolved } from "./math.js";
-import { LANGUAGE_KINDS, makeLanguageQuestion, isCorrectText } from "./language.js";
+import { LANGUAGE_KINDS, makeLanguageQuestion, makeExamKinds, isCorrectText } from "./language.js";
 
 const $ = id => document.getElementById(id);
 const screens = ["subjects", "subject-preview", "home", "language", "theory", "game", "finish", "parent"];
@@ -96,6 +96,12 @@ function startGame(operation, origin = "home") {
   nextQuestion();
 }
 
+function startExam(unit) {
+  session = { operation: "exam", exam: unit, examKinds: makeExamKinds(unit), origin: "language", solved: 0, firstTry: 0 };
+  showScreen("game");
+  nextQuestion();
+}
+
 function setAnswerType(text) {
   const input = $("answer");
   input.value = "";
@@ -139,13 +145,14 @@ function renderLanguage(q) {
 }
 
 function nextQuestion() {
-  const isLanguage = languageKinds.has(session.operation);
-  session.question = isLanguage ? makeLanguageQuestion(session.operation) : makeQuestion(session.operation, session.table);
+  const kind = session.exam ? session.examKinds[session.solved] : session.operation;
+  const isLanguage = languageKinds.has(kind);
+  session.question = isLanguage ? makeLanguageQuestion(kind) : makeQuestion(session.operation, session.table);
   setAnswerType(isLanguage);
   session.attempts = 0;
   session.answered = false;
   const q = session.question;
-  $("game-count").textContent = `Reto ${session.solved + 1} de ${ROUND_SIZE}`;
+  $("game-count").textContent = `${session.exam ? "Pregunta" : "Reto"} ${session.solved + 1} de ${ROUND_SIZE}`;
   document.querySelector(".progress-track").setAttribute("aria-valuenow", session.solved);
   $("progress-fill").style.width = `${session.solved / ROUND_SIZE * 100}%`;
   const isSequence = q.kind === "sequence";
@@ -182,6 +189,7 @@ function nextQuestion() {
   }
   $("answer").value = "";
   $("answer").disabled = false;
+  if (session.exam) $("game-kind").textContent = `EXAMEN · UNIDAD ${session.exam}`;
   $("answer-form").hidden = Boolean(q.choices);
   renderChoices(q);
   $("feedback").textContent = "";
@@ -333,7 +341,37 @@ function renderChoices(q) {
   }
 }
 
+function resolveExam(correct) {
+  session.attempts++;
+  session.answered = true;
+  session.solved++;
+  if (correct) session.firstTry++;
+  $("feedback").textContent = correct ? "¡Correcto! 🌟" : `La respuesta correcta era: ${session.question.answer}`;
+  $("feedback").className = correct ? "feedback success" : "feedback try-again";
+  $("answer-form").hidden = true;
+  for (const button of $("choices").querySelectorAll("button")) {
+    button.disabled = true;
+    if (isCorrectText(session.question, button.textContent)) button.classList.add("correct");
+  }
+  $("next").hidden = false;
+  $("next").textContent = session.solved === ROUND_SIZE ? "Ver mi nota →" : "Siguiente pregunta →";
+  document.querySelector(".progress-track").setAttribute("aria-valuenow", session.solved);
+  $("progress-fill").style.width = `${session.solved / ROUND_SIZE * 100}%`;
+  $("next").focus();
+}
+
+function examComment(grade) {
+  if (grade >= 9) return "¡Sobresaliente! Eres una gran exploradora.";
+  if (grade >= 7) return "¡Notable! Lo has hecho muy bien.";
+  if (grade >= 5) return "¡Aprobado! Repasa la teoría y mejorarás.";
+  return "Todavía no. Repasa la teoría y vuelve a intentarlo, ¡tú puedes!";
+}
+
 function resolveAnswer(correct) {
+  if (session.exam) {
+    resolveExam(correct);
+    return;
+  }
   session.attempts++;
   if (!correct) {
     $("feedback").textContent = session.question.kind === "multiply" || session.question.kind === "divide"
@@ -362,7 +400,18 @@ function resolveAnswer(correct) {
 $("next").addEventListener("click", () => {
   if (session.solved < ROUND_SIZE) {
     nextQuestion();
+  } else if (session.exam) {
+    const grade = session.firstTry * 10 / ROUND_SIZE;
+    $("finish-eyebrow").textContent = `EXAMEN · UNIDAD ${session.exam}`;
+    $("finish-title").textContent = `Tu nota: ${grade} / 10`;
+    $("finish-text").textContent = examComment(grade);
+    $("finish-score").textContent = `${session.firstTry} de ${ROUND_SIZE} preguntas correctas`;
+    showScreen("finish");
+    $("finish-home").focus();
   } else {
+    $("finish-eyebrow").textContent = "¡AVENTURA COMPLETADA!";
+    $("finish-title").textContent = "¡Lo has conseguido!";
+    $("finish-text").textContent = "Has resuelto 10 retos. Cada intento te ayuda a aprender.";
     $("finish-score").textContent = `${session.firstTry} de 10 retos acertados al primer intento`;
     showScreen("finish");
     $("finish-home").focus();
@@ -376,6 +425,9 @@ document.querySelectorAll("[data-language]").forEach(button => {
   button.addEventListener("click", () => startGame(button.dataset.language, "language"));
 });
 const unitTitles = { 1: "Unidad 1", 2: "Unidad 2 · En el lugar del otro" };
+document.querySelectorAll("[data-exam]").forEach(button => {
+  button.addEventListener("click", () => startExam(button.dataset.exam));
+});
 document.querySelectorAll("[data-theory]").forEach(button => {
   button.addEventListener("click", () => {
     const unit = button.dataset.theory;

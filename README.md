@@ -27,7 +27,7 @@ Cada aventura tiene 10 retos y permite reintentar sin límite. La división siem
 
 La carpeta local `ejercicios/` (fotos y PDF de referencia por materia) está en `.gitignore` y no se publica.
 
-Lengua se organiza por unidades del libro. Incluye quince actividades (la ortografía z/c/qu y g/gu/gü se escribe; el resto se responde eligiendo entre botones) (Unidad 1: ortografía z/c/qu, orden alfabético, palabras guía, nombres, género y número, partes de un cuento. Unidad 2: g/gu/gü, determinantes, onomatopeyas, fábulas, cualidades de los animales, datos de un libro) y fichas de teoría por unidad. Los ejercicios son originales: se inspiran en los temas del libro, no copian sus textos.
+Lengua se organiza por unidades del libro. Incluye quince actividades (la ortografía z/c/qu y g/gu/gü se escribe; el resto se responde eligiendo entre botones) (Unidad 1: ortografía z/c/qu, orden alfabético, palabras guía, nombres, género y número, partes de un cuento. Unidad 2: g/gu/gü, determinantes, onomatopeyas, fábulas, cualidades de los animales, datos de un libro) y fichas de teoría por unidad. Cada unidad tiene un examen de 10 preguntas (una sola oportunidad por pregunta) que termina con una nota sobre 10. Los ejercicios son originales: se inspiran en los temas del libro, no copian sus textos.
 
 Las series muestran cinco números entre 0 y 100, con un hueco en una posición variable. Son ascendentes o descendentes, con un salto constante del 1 al 10. La selección de tabla no afecta a las series ni las incluye en «Un poco de todo».
 

@@ -393,6 +393,20 @@ function choicePool(question) {
   }
 }
 
+export const UNIT_KINDS = {
+  1: ["spelling", "alphabetical", "guideWords", "nounClass", "collective", "storyPart", "genderNumber"],
+  2: ["gSpelling", "article", "demonstrative", "possessive", "onomatopoeia", "fable", "animalQuality", "bookData"]
+};
+
+// Diez preguntas de la unidad: todos los tipos al menos una vez y el resto repartido al azar.
+export function makeExamKinds(unit, random = Math.random, size = 10) {
+  const kinds = UNIT_KINDS[unit];
+  if (!kinds) throw new Error(`Unidad desconocida: ${unit}`);
+  const result = [...kinds];
+  while (result.length < size) result.push(pick(kinds, random));
+  return shuffle(result, random).slice(0, size);
+}
+
 export function makeLanguageQuestion(kind, random = Math.random) {
   const maker = MAKERS[kind];
   if (!maker) throw new Error(`Actividad de lengua desconocida: ${kind}`);

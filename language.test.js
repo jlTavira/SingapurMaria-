@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeLanguageQuestion, makeSpelling, compareWords, isCorrectText, LANGUAGE_KINDS } from "./language.js";
+import { makeLanguageQuestion, makeSpelling, makeExamKinds, UNIT_KINDS, compareWords, isCorrectText, LANGUAGE_KINDS } from "./language.js";
 
 test("la ortografía oculta solo las letras de z, c o qu", () => {
   for (let i = 0; i < 300; i++) {
@@ -54,6 +54,19 @@ test("todas las actividades de lengua generan pregunta con respuesta de texto", 
       }
     }
   }
+});
+
+test("el examen reparte 10 preguntas con todos los tipos de la unidad", () => {
+  for (const unit of [1, 2]) {
+    const kinds = makeExamKinds(unit);
+    assert.equal(kinds.length, 10);
+    for (const kind of UNIT_KINDS[unit]) assert.ok(kinds.includes(kind));
+    assert.ok(kinds.every(kind => UNIT_KINDS[unit].includes(kind)));
+  }
+});
+
+test("las unidades cubren todas las actividades de lengua", () => {
+  assert.deepEqual([...UNIT_KINDS[1], ...UNIT_KINDS[2]].sort(), [...LANGUAGE_KINDS].sort());
 });
 
 test("artículos, demostrativos y posesivos concuerdan", () => {

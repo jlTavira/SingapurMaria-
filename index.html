@@ -216,6 +216,11 @@
             <span><strong>Teoría de la unidad 1</strong><small>Fichas de estudio</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
+          <button class="activity exam" type="button" data-exam="1">
+            <span class="activity-icon" aria-hidden="true">📝</span>
+            <span><strong>Examen de la unidad 1</strong><small>10 preguntas y tu nota</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
         </div>
         <div class="section-heading">
           <div><p class="eyebrow">UNIDAD 2</p><h2>En el lugar del otro</h2></div>
@@ -264,6 +269,11 @@
           <button class="activity sequence" type="button" data-theory="2">
             <span class="activity-icon" aria-hidden="true">✎</span>
             <span><strong>Teoría de la unidad 2</strong><small>Fichas de estudio</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity exam" type="button" data-exam="2">
+            <span class="activity-icon" aria-hidden="true">📝</span>
+            <span><strong>Examen de la unidad 2</strong><small>10 preguntas y tu nota</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
         </div>
@@ -375,9 +385,9 @@
       <section id="finish" class="screen" hidden>
         <div class="finish-card card">
           <div class="finish-star" aria-hidden="true">★</div>
-          <p class="eyebrow">¡AVENTURA COMPLETADA!</p>
-          <h1>¡Lo has conseguido!</h1>
-          <p>Has resuelto 10 retos. Cada intento te ayuda a aprender.</p>
+          <p class="eyebrow" id="finish-eyebrow">¡AVENTURA COMPLETADA!</p>
+          <h1 id="finish-title">¡Lo has conseguido!</h1>
+          <p id="finish-text">Has resuelto 10 retos. Cada intento te ayuda a aprender.</p>
           <p class="finish-score" id="finish-score"></p>
           <button class="primary" id="finish-home" type="button">Elegir otra aventura</button>
         </div>
