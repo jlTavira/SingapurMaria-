@@ -15,6 +15,8 @@ export function makeSequence(random = Math.random) {
 
 export const WORKSHEET_KINDS = ["missingFactor", "repeatedSum", "table", "operation", "chain", "combined", "tens", "twoDigit"];
 export const KINDS = ["multiply", "divide", "sequence", ...WORKSHEET_KINDS, ...LANGUAGE_KINDS];
+export const COMPLETION_KINDS = [...KINDS, "mixed", "exam1", "exam2"];
+const SUBJECTS = ["math", "language", "science", "social", "english"];
 
 const pick = (random, min, max) => min + Math.floor(random() * (max - min + 1));
 
@@ -186,7 +188,11 @@ export function makeQuestion(operation, table, random = Math.random) {
 export function emptyProgress() {
   return {
     ...Object.fromEntries(KINDS.map(kind => [kind, { solved: 0, firstTry: 0 }])),
-    sessions: 0
+    sessions: 0,
+    maryPoints: 0,
+    subjectPoints: Object.fromEntries(SUBJECTS.map(subject => [subject, 0])),
+    activityPoints: Object.fromEntries(COMPLETION_KINDS.map(kind => [kind, 0])),
+    completions: Object.fromEntries(COMPLETION_KINDS.map(kind => [kind, 0]))
   };
 }
 
@@ -196,16 +202,58 @@ export function isValidProgress(value) {
     const item = value[kind];
     return item && Number.isSafeInteger(item.solved) && item.solved >= 0 &&
       Number.isSafeInteger(item.firstTry) && item.firstTry >= 0 && item.firstTry <= item.solved;
-  }) && Number.isSafeInteger(value.sessions) && value.sessions >= 0;
+  }) && Number.isSafeInteger(value.sessions) && value.sessions >= 0 &&
+    (!Object.hasOwn(value, "maryPoints") || (Number.isSafeInteger(value.maryPoints) && value.maryPoints >= 0)) &&
+    (!Object.hasOwn(value, "subjectPoints") ||
+      (value.subjectPoints !== null && typeof value.subjectPoints === "object" && !Array.isArray(value.subjectPoints) &&
+       Object.values(value.subjectPoints).every(count => Number.isSafeInteger(count) && count >= 0))) &&
+    (!Object.hasOwn(value, "activityPoints") ||
+      (value.activityPoints !== null && typeof value.activityPoints === "object" && !Array.isArray(value.activityPoints) &&
+       Object.values(value.activityPoints).every(count => Number.isSafeInteger(count) && count >= 0))) &&
+    (!Object.hasOwn(value, "completions") ||
+      (value.completions !== null && typeof value.completions === "object" && !Array.isArray(value.completions) &&
+       Object.values(value.completions).every(count => Number.isSafeInteger(count) && count >= 0)));
 }
 
 export function normalizeProgress(value) {
   if (!isValidProgress(value)) throw new Error("El progreso guardado no es válido");
   const defaults = emptyProgress();
-  return { ...defaults, ...value };
+  return {
+    ...defaults, ...value,
+    completions: { ...defaults.completions, ...value.completions },
+    subjectPoints: { ...defaults.subjectPoints, ...value.subjectPoints },
+    activityPoints: { ...defaults.activityPoints, ...value.activityPoints }
+  };
 }
 
 export function recordSolved(progress, kind, firstTry) {
   progress[kind].solved += 1;
   if (firstTry) progress[kind].firstTry += 1;
+}
+
+export function recordCompletion(progress, kind) {
+  if (!COMPLETION_KINDS.includes(kind)) throw new Error(`Actividad desconocida: ${kind}`);
+  progress.completions[kind] += 1;
+}
+
+export function completeActivity(progress, kind, grade, mistakes = 0) {
+  if (!COMPLETION_KINDS.includes(kind)) throw new Error(`Actividad desconocida: ${kind}`);
+  if (!Number.isSafeInteger(mistakes) || mistakes < 0) throw new Error("Número de fallos no válido");
+  const isExam = kind === "exam1" || kind === "exam2";
+  if (isExam && (!Number.isFinite(grade) || grade < 0 || grade > 10 || !Number.isSafeInteger(grade * 10))) {
+    throw new Error("Nota de examen no válida");
+  }
+  if (isExam && grade <= 6) return 0;
+  const isTheory = kind === "definitions1" || kind === "definitions2";
+  const points = isExam ? grade * 10 : Math.max(0, isTheory ? 20 - 2 * mistakes : 10 - mistakes);
+  const subject = isExam || LANGUAGE_KINDS.includes(kind) ? "language" : "math";
+  if (!Number.isSafeInteger(progress.maryPoints + points) || !Number.isSafeInteger(progress.subjectPoints[subject] + points) ||
+      !Number.isSafeInteger(progress.activityPoints[kind] + points)) {
+    throw new Error("La puntuación supera el máximo permitido");
+  }
+  recordCompletion(progress, kind);
+  progress.maryPoints += points;
+  progress.subjectPoints[subject] += points;
+  progress.activityPoints[kind] += points;
+  return points;
 }

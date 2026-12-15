@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeQuestion, makeSequence, emptyProgress, isValidProgress, normalizeProgress, recordSolved, ROUND_SIZE, KINDS, WORKSHEET_KINDS } from "./math.js";
+import { makeQuestion, makeSequence, emptyProgress, isValidProgress, normalizeProgress, recordSolved, recordCompletion, completeActivity, ROUND_SIZE, KINDS, WORKSHEET_KINDS } from "./math.js";
 
 test("las tablas y las operaciones generan ejercicios correctos", () => {
   for (const kind of ["multiply", "divide"]) {
@@ -36,11 +36,140 @@ test("el progreso distingue operaciones y primeros intentos", () => {
   recordSolved(data, "divide", false);
   assert.deepEqual(data.multiply, { solved: 1, firstTry: 1 });
   assert.deepEqual(data.divide, { solved: 1, firstTry: 0 });
-  assert.deepEqual(Object.keys(data), [...KINDS, "sessions"]);
+  assert.deepEqual(Object.keys(data), [...KINDS, "sessions", "maryPoints", "subjectPoints", "activityPoints", "completions"]);
   assert.equal(isValidProgress(data), true);
   data.divide.firstTry = 2;
   assert.equal(isValidProgress(data), false);
   assert.equal(isValidProgress(null), false);
+});
+
+test("los MaryPoints se acumulan por aventura sin mezclar actividades ni exámenes", () => {
+  const data = emptyProgress();
+  completeActivity(data, "multiply", undefined, 2);
+  completeActivity(data, "multiply", undefined, 1);
+  completeActivity(data, "mixed");
+  completeActivity(data, "definitions1", undefined, 3);
+  completeActivity(data, "exam1", 6);
+  completeActivity(data, "exam1", 7);
+  completeActivity(data, "exam1", 8);
+  assert.equal(data.activityPoints.multiply, 17);
+  assert.equal(data.activityPoints.mixed, 10);
+  assert.equal(data.activityPoints.divide, 0);
+  assert.equal(data.activityPoints.definitions1, 14);
+  assert.equal(data.activityPoints.exam1, 150);
+  assert.equal(data.activityPoints.exam2, 0);
+  assert.equal(data.maryPoints, 191);
+  assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(data))), data);
+});
+
+test("los puntos anteriores se conservan aunque no estuvieran asignados a aventuras", () => {
+  const legacy = emptyProgress();
+  delete legacy.activityPoints;
+  legacy.maryPoints = 90;
+  legacy.subjectPoints.math = 90;
+  legacy.completions.multiply = 9;
+  const restored = normalizeProgress(legacy);
+  assert.equal(restored.maryPoints, 90);
+  assert.equal(restored.subjectPoints.math, 90);
+  assert.equal(restored.completions.multiply, 9);
+  assert.equal(restored.activityPoints.multiply, 0);
+  completeActivity(restored, "multiply");
+  assert.equal(restored.maryPoints, 100);
+  assert.equal(restored.subjectPoints.math, 100);
+  assert.equal(restored.activityPoints.multiply, 10);
+  for (const activityPoints of [null, [], { multiply: -1 }, { multiply: "2" }]) {
+    assert.throws(() => normalizeProgress({ ...legacy, activityPoints }));
+  }
+});
+
+test("los MaryPoints se acumulan al completar ejercicios, teoría y exámenes con nota mayor que 6", () => {
+  const data = emptyProgress();
+  assert.equal(completeActivity(data, "multiply"), 10);
+  assert.equal(completeActivity(data, "mixed"), 10);
+  assert.equal(completeActivity(data, "definitions1"), 20);
+  assert.equal(completeActivity(data, "definitions2"), 20);
+  assert.equal(completeActivity(data, "exam1", 6), 0);
+  assert.equal(data.completions.exam1, 0);
+  assert.equal(completeActivity(data, "exam1", 7), 70);
+  assert.equal(completeActivity(data, "exam2", 10), 100);
+  assert.equal(data.maryPoints, 230);
+  assert.equal(data.subjectPoints.math, 20);
+  assert.equal(data.subjectPoints.language, 210);
+  assert.equal(data.completions.exam1, 1);
+  assert.equal(data.completions.exam2, 1);
+  assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(data))), data);
+  for (const grade of [undefined, -1, 11, NaN]) {
+    assert.throws(() => completeActivity(data, "exam1", grade));
+  }
+  assert.throws(() => completeActivity(data, "unknown"));
+});
+
+test("cada fallo reduce la recompensa de la actividad sin hacerla negativa", () => {
+  const data = emptyProgress();
+  assert.equal(completeActivity(data, "multiply", undefined, 3), 7);
+  assert.equal(completeActivity(data, "article", undefined, 2), 8);
+  assert.equal(completeActivity(data, "definitions1", undefined, 3), 14);
+  assert.equal(completeActivity(data, "definitions2", undefined, 11), 0);
+  assert.equal(completeActivity(data, "mixed", undefined, 11), 0);
+  assert.equal(completeActivity(data, "exam1", 7, 3), 70);
+  assert.equal(data.maryPoints, 99);
+  assert.equal(data.subjectPoints.math, 7);
+  assert.equal(data.subjectPoints.language, 92);
+  assert.equal(data.completions.definitions2, 1);
+  for (const mistakes of [-1, 1.5, "2", NaN]) {
+    assert.throws(() => completeActivity(data, "multiply", undefined, mistakes));
+  }
+});
+
+test("los puntos anteriores se conservan sin atribuirlos a una materia", () => {
+  const legacy = emptyProgress();
+  delete legacy.subjectPoints;
+  legacy.maryPoints = 120;
+  const data = normalizeProgress(legacy);
+  assert.equal(data.maryPoints, 120);
+  assert.equal(data.subjectPoints.math, 0);
+  assert.equal(data.subjectPoints.language, 0);
+  assert.equal(completeActivity(data, "multiply", undefined, 1), 9);
+  assert.equal(data.maryPoints, 129);
+  assert.equal(data.subjectPoints.math, 9);
+  assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(data))), data);
+  for (const subjectPoints of [null, [], { math: -1 }, { math: "2" }]) {
+    assert.throws(() => normalizeProgress({ ...legacy, subjectPoints }));
+  }
+});
+
+test("el progreso anterior se conserva y los nuevos MaryPoints comienzan en cero", () => {
+  const legacy = emptyProgress();
+  delete legacy.maryPoints;
+  legacy.completions.definitions1 = 3;
+  legacy.completions.exam1 = 2;
+  const restored = normalizeProgress(legacy);
+  assert.equal(restored.maryPoints, 0);
+  assert.equal(restored.completions.definitions1, 3);
+  assert.equal(restored.completions.exam1, 2);
+  for (const maryPoints of [-1, 1.5, "10", null]) {
+    assert.throws(() => normalizeProgress({ ...legacy, maryPoints }));
+  }
+});
+
+test("los recuentos por actividad conservan el progreso anterior y distinguen modos y exámenes", () => {
+  const legacy = { multiply: { solved: 25, firstTry: 20 }, divide: { solved: 3, firstTry: 1 }, sessions: 2 };
+  const data = normalizeProgress(legacy);
+  assert.equal(data.multiply.solved, 25);
+  assert.equal(data.sessions, 2);
+  assert.equal(data.completions.multiply, 0);
+  recordCompletion(data, "mixed");
+  recordCompletion(data, "exam1");
+  recordCompletion(data, "exam1");
+  assert.equal(data.completions.mixed, 1);
+  assert.equal(data.completions.exam1, 2);
+  assert.equal(data.completions.multiply, 0);
+  assert.equal(data.completions.exam2, 0);
+  assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(data))), data);
+  assert.throws(() => recordCompletion(data, "unknown"));
+  for (const completions of [null, [], { mixed: -1 }, { mixed: 1.5 }, { exam1: "2" }]) {
+    assert.throws(() => normalizeProgress({ ...legacy, completions }));
+  }
 });
 
 test("las series tienen saltos regulares, ambas direcciones y huecos en todas las posiciones", () => {

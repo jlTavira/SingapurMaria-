@@ -1,7 +1,7 @@
 export const LANGUAGE_KINDS = [
   "spelling", "alphabetical", "guideWords", "gSpelling", "nounClass", "collective",
   "article", "demonstrative", "possessive", "onomatopoeia", "storyPart",
-  "bookData", "animalQuality", "fable", "genderNumber"
+  "bookData", "animalQuality", "fable", "genderNumber", "definitions1", "definitions2"
 ];
 
 const SPELLING_WORDS = [
@@ -360,6 +360,51 @@ export function makeGenderNumber(random = Math.random) {
   };
 }
 
+const DEFINITIONS = {
+  definitions1: [
+    ["Conjunto de letras ordenadas de una lengua.", "abecedario"],
+    ["Forma de ordenar palabras siguiendo el orden de las letras.", "orden alfabético"],
+    ["Libro donde se consultan palabras y sus significados.", "diccionario"],
+    ["Primera y última palabra de una página del diccionario, indicadas arriba.", "palabras guía"],
+    ["Cada uno de los significados de una palabra.", "acepción"],
+    ["Nombre que identifica a una persona, animal o lugar concreto y se escribe con mayúscula.", "nombre propio"],
+    ["Nombre que designa a cualquier ser u objeto de una misma clase.", "nombre común"],
+    ["Nombre que, en singular, designa a un solo ser u objeto.", "nombre individual"],
+    ["Nombre que, en singular, designa a un conjunto de seres u objetos.", "nombre colectivo"],
+    ["Característica del nombre que puede ser masculina o femenina.", "género"],
+    ["Característica del nombre que indica si es singular o plural.", "número"],
+    ["Parte del cuento que presenta a los personajes y el lugar donde empieza la historia.", "inicio"],
+    ["Parte del cuento en la que sucede y se complica la historia.", "nudo"],
+    ["Parte del cuento en la que se resuelve y termina la historia.", "desenlace"]
+  ],
+  definitions2: [
+    ["Signo de dos puntos sobre la u para indicar que se pronuncia en güe o güi.", "diéresis"],
+    ["Palabra que imita un sonido, como guau o tic-tac.", "onomatopeya"],
+    ["Palabra que acompaña al nombre y concuerda con él en género y número.", "determinante"],
+    ["Determinante que puede ser el, la, los o las.", "artículo determinado"],
+    ["Determinante que puede ser un, una, unos o unas.", "artículo indeterminado"],
+    ["Determinante que señala la distancia, como este, ese o aquel.", "demostrativo"],
+    ["Determinante que indica a quién pertenece algo, como mi o nuestro.", "posesivo"],
+    ["Relato en el que suelen intervenir animales y que transmite una enseñanza.", "fábula"],
+    ["Enseñanza que se extrae de una fábula.", "moraleja"],
+    ["Personajes principales de una historia.", "protagonistas"],
+    ["Persona que escribe un libro.", "autor"],
+    ["Persona que crea los dibujos de un libro.", "ilustrador"],
+    ["Persona que pasa un texto de una lengua a otra.", "traductor"],
+    ["Empresa que publica un libro.", "editorial"],
+    ["Serie de libros que pertenecen a un mismo grupo editorial.", "colección"]
+  ]
+};
+
+function makeDefinition(kind, entry) {
+  const [prompt, answer] = entry;
+  return {
+    kind, prompt, answer, showPrompt: true,
+    title: "¿Qué concepto corresponde a esta definición?",
+    explanation: "Lee la definición y elige una respuesta."
+  };
+}
+
 const MAKERS = {
   spelling: makeSpelling,
   alphabetical: makeAlphabetical,
@@ -375,7 +420,9 @@ const MAKERS = {
   bookData: makeBookData,
   animalQuality: makeAnimalQuality,
   fable: makeFable,
-  genderNumber: makeGenderNumber
+  genderNumber: makeGenderNumber,
+  definitions1: random => makeDefinition("definitions1", pick(DEFINITIONS.definitions1, random)),
+  definitions2: random => makeDefinition("definitions2", pick(DEFINITIONS.definitions2, random))
 };
 
 // Ortografía se escribe; el resto se responde eligiendo entre opciones.
@@ -399,13 +446,15 @@ function choicePool(question) {
     case "possessive": return POSSESSIVES.map(([, answer]) => answer);
     case "onomatopoeia": return ONOMATOPOEIAS.map(([, source]) => source);
     case "animalQuality": return ANIMAL_QUALITIES.map(([, quality]) => quality);
+    case "definitions1":
+    case "definitions2": return DEFINITIONS[question.kind].map(([, answer]) => answer);
     default: return FIXED_CHOICES[question.kind];
   }
 }
 
 export const UNIT_KINDS = {
-  1: ["spelling", "alphabetical", "guideWords", "nounClass", "collective", "storyPart", "genderNumber"],
-  2: ["gSpelling", "article", "demonstrative", "possessive", "onomatopoeia", "fable", "animalQuality", "bookData"]
+  1: ["spelling", "alphabetical", "guideWords", "nounClass", "collective", "storyPart", "genderNumber", "definitions1"],
+  2: ["gSpelling", "article", "demonstrative", "possessive", "onomatopoeia", "fable", "animalQuality", "bookData", "definitions2"]
 };
 
 // Diez preguntas de la unidad: todos los tipos al menos una vez y el resto repartido al azar.
@@ -417,15 +466,24 @@ export function makeExamKinds(unit, random = Math.random, size = 10) {
   return shuffle(result, random).slice(0, size);
 }
 
+function addChoices(question, random) {
+  const pool = [...new Set(choicePool(question))].filter(item => item !== question.answer);
+  const limit = FIXED_CHOICES[question.kind] || question.words ? Infinity : 3;
+  question.choices = shuffle([question.answer, ...shuffle(pool, random).slice(0, limit)], random);
+  return question;
+}
+
 export function makeLanguageQuestion(kind, random = Math.random) {
   const maker = MAKERS[kind];
   if (!maker) throw new Error(`Actividad de lengua desconocida: ${kind}`);
   const question = maker(random);
-  if (TYPED_KINDS.has(kind)) return question;
-  const pool = [...new Set(choicePool(question))].filter(item => item !== question.answer);
-  const limit = FIXED_CHOICES[kind] || question.words ? Infinity : 3;
-  question.choices = shuffle([question.answer, ...shuffle(pool, random).slice(0, limit)], random);
-  return question;
+  return TYPED_KINDS.has(kind) ? question : addChoices(question, random);
+}
+
+export function makeDefinitionDeck(kind, random = Math.random) {
+  const definitions = DEFINITIONS[kind];
+  if (!definitions) throw new Error(`Actividad de definiciones desconocida: ${kind}`);
+  return shuffle(definitions, random).map(entry => addChoices(makeDefinition(kind, entry), random));
 }
 
 export function normalizeText(text) {

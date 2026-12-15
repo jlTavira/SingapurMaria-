@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeLanguageQuestion, makeSpelling, makeExamKinds, UNIT_KINDS, compareWords, isCorrectText, LANGUAGE_KINDS } from "./language.js";
+import { makeLanguageQuestion, makeSpelling, makeDefinitionDeck, makeExamKinds, UNIT_KINDS, compareWords, isCorrectText, LANGUAGE_KINDS } from "./language.js";
 
 test("la ortografía oculta solo las letras de z, c o qu", () => {
   for (let i = 0; i < 300; i++) {
@@ -27,7 +27,24 @@ test("el orden alfabético y las palabras guía dan la palabra correcta", () => 
 test("la respuesta de texto ignora mayúsculas y espacios y exige las tildes", () => {
   assert.ok(isCorrectText({ answer: "pantalón" }, "  Pantalón "));
   assert.ok(!isCorrectText({ answer: "pantalón" }, "pantalon"));
-  assert.equal(LANGUAGE_KINDS.length, 15);
+});
+
+test("las definiciones de cada unidad ofrecen conceptos y no repiten preguntas en un reto", () => {
+  for (const [unit, kind] of [[1, "definitions1"], [2, "definitions2"]]) {
+    const deck = makeDefinitionDeck(kind, () => 0.5);
+    assert.ok(UNIT_KINDS[unit].includes(kind));
+    assert.ok(deck.length >= 10);
+    assert.equal(new Set(deck.map(q => q.prompt)).size, deck.length);
+    for (const q of deck) {
+      assert.equal(q.kind, kind);
+      assert.equal(q.choices.length, 4);
+      assert.equal(new Set(q.choices).size, 4);
+      assert.ok(q.choices.includes(q.answer));
+      assert.ok(isCorrectText(q, q.answer));
+      assert.ok(!isCorrectText(q, q.choices.find(choice => choice !== q.answer)));
+    }
+  }
+  assert.throws(() => makeDefinitionDeck("unknown"), /desconocida/);
 });
 
 test("g, gu y gü completan la palabra con el hueco correcto", () => {

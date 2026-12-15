@@ -17,7 +17,13 @@
         <span class="brand-icon" aria-hidden="true">✦</span>
         <span>La aventura <strong>de María</strong></span>
       </a>
-      <button class="parent-link" id="parent-open" type="button">Para adultos</button>
+      <div class="header-actions">
+        <div class="mary-points" role="status" aria-live="polite">
+          <span aria-hidden="true">★</span>
+          <span><strong id="mary-points-value">0</strong> MaryPoints</span>
+        </div>
+        <button class="parent-link" id="parent-open" type="button">Para adultos</button>
+      </div>
     </header>
 
     <div id="storage-warning" class="notice warning" role="alert" hidden>No se puede guardar el progreso en este dispositivo. Puedes jugar, pero los resultados podrían perderse.</div>
@@ -62,6 +68,7 @@
             <span class="arrow" aria-hidden="true">→</span>
           </button>
         </div>
+        <p id="subject-points-note" class="home-note" hidden>Los puntos anteriores se conservan en el total general, sin asignar a una materia.</p>
         <p class="home-note"><span aria-hidden="true">♥</span> Cada materia tendrá sus propias aventuras.</p>
       </section>
 
@@ -77,6 +84,7 @@
 
       <section id="home" class="screen" hidden>
         <button class="text-button subject-back" id="home-subjects" type="button">← Elegir materia</button>
+        <p class="fine-print" data-activity-points-note hidden>Los puntos por aventura se cuentan desde esta actualización; los anteriores siguen en el total general.</p>
         <div class="hero">
           <div>
             <p class="eyebrow">¡APRENDER ES UNA AVENTURA!</p>
@@ -172,8 +180,55 @@
 
       <section id="language" class="screen" hidden>
         <button class="text-button subject-back" id="language-subjects" type="button">← Elegir materia</button>
+        <p class="fine-print" data-activity-points-note hidden>Los puntos por aventura se cuentan desde esta actualización; los anteriores siguen en el total general.</p>
         <div class="section-heading">
           <div><p class="eyebrow">LENGUA · UNIDAD 1</p><h2>Ortografía, diccionario, nombres y cuentos</h2></div>
+        </div>
+        <div class="activity-grid">
+          <button class="activity sequence" type="button" data-theory="1">
+            <span class="activity-icon" aria-hidden="true">✎</span>
+            <span><strong>Teoría</strong><small>Fichas y ejercicio de definiciones</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity mixed" type="button" data-exercises="1">
+            <span class="activity-icon" aria-hidden="true">📚</span>
+            <span><strong>Ejercicios</strong><small>Practica los temas de la unidad</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity exam" type="button" data-exam="1">
+            <span class="activity-icon" aria-hidden="true">📝</span>
+            <span><strong>Examen</strong><small>10 preguntas y tu nota</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="section-heading">
+          <div><p class="eyebrow">UNIDAD 2</p><h2>En el lugar del otro</h2></div>
+        </div>
+        <div class="activity-grid">
+          <button class="activity sequence" type="button" data-theory="2">
+            <span class="activity-icon" aria-hidden="true">✎</span>
+            <span><strong>Teoría</strong><small>Fichas y ejercicio de definiciones</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity mixed" type="button" data-exercises="2">
+            <span class="activity-icon" aria-hidden="true">📚</span>
+            <span><strong>Ejercicios</strong><small>Practica los temas de la unidad</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity exam" type="button" data-exam="2">
+            <span class="activity-icon" aria-hidden="true">📝</span>
+            <span><strong>Examen</strong><small>10 preguntas y tu nota</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="language-exercises" class="screen" hidden>
+        <button class="text-button subject-back" id="exercises-back" type="button">← Volver a Lengua</button>
+        <p class="fine-print" data-activity-points-note hidden>Los puntos por aventura se cuentan desde esta actualización; los anteriores siguen en el total general.</p>
+        <div data-exercise-unit="1">
+        <div class="section-heading">
+          <div><p class="eyebrow">LENGUA · UNIDAD 1</p><h2>Ejercicios</h2></div>
         </div>
         <div class="activity-grid">
           <button class="activity multiply" type="button" data-language="spelling">
@@ -211,19 +266,11 @@
             <span><strong>Género y número</strong><small>Masculino o femenino, singular o plural</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
-          <button class="activity sequence" type="button" data-theory="1">
-            <span class="activity-icon" aria-hidden="true">✎</span>
-            <span><strong>Teoría de la unidad 1</strong><small>Fichas de estudio</small></span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </button>
-          <button class="activity exam" type="button" data-exam="1">
-            <span class="activity-icon" aria-hidden="true">📝</span>
-            <span><strong>Examen de la unidad 1</strong><small>10 preguntas y tu nota</small></span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </button>
         </div>
+        </div>
+        <div data-exercise-unit="2" hidden>
         <div class="section-heading">
-          <div><p class="eyebrow">UNIDAD 2</p><h2>En el lugar del otro</h2></div>
+          <div><p class="eyebrow">LENGUA · UNIDAD 2</p><h2>Ejercicios</h2></div>
         </div>
         <div class="activity-grid">
           <button class="activity multiply" type="button" data-language="gSpelling">
@@ -266,22 +313,26 @@
             <span><strong>Datos de un libro</strong><small>Autor, ilustrador, editorial…</small></span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
-          <button class="activity sequence" type="button" data-theory="2">
-            <span class="activity-icon" aria-hidden="true">✎</span>
-            <span><strong>Teoría de la unidad 2</strong><small>Fichas de estudio</small></span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </button>
-          <button class="activity exam" type="button" data-exam="2">
-            <span class="activity-icon" aria-hidden="true">📝</span>
-            <span><strong>Examen de la unidad 2</strong><small>10 preguntas y tu nota</small></span>
-            <span class="arrow" aria-hidden="true">→</span>
-          </button>
+        </div>
         </div>
       </section>
 
       <section id="theory" class="screen" hidden>
         <button class="text-button" id="theory-back" type="button">← Volver a Lengua</button>
+        <p class="fine-print" data-activity-points-note hidden>Los puntos por aventura se cuentan desde esta actualización; los anteriores siguen en el total general.</p>
         <div class="section-heading"><div><p class="eyebrow">FICHAS DE ESTUDIO</p>        <h2 id="theory-title">Lo que necesito recordar</h2></div></div>
+        <div class="activity-grid theory-activities">
+          <button class="activity mixed theory-definition" type="button" data-language="definitions1" data-unit="1">
+            <span class="activity-icon" aria-hidden="true">?</span>
+            <span><strong>Ejercicio de definiciones</strong><small>Lee y elige el concepto</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="activity mixed theory-definition" type="button" data-language="definitions2" data-unit="2" hidden>
+            <span class="activity-icon" aria-hidden="true">?</span>
+            <span><strong>Ejercicio de definiciones</strong><small>Lee y elige el concepto</small></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
                 <article class="card theory-card" data-unit="1">
           <h3>Za, zo, zu, ce, ci</h3>
           <p>El sonido <strong>z</strong> se escribe con <strong>z</strong> delante de <strong>a, o, u</strong> (taza, zorro, zueco) y con <strong>c</strong> delante de <strong>e, i</strong> (cena, vecino).</p>
@@ -368,27 +419,64 @@
             <div id="bar-model" class="bar-model" role="img"></div>
             <p id="bar-total" class="bar-total"></p>
           </div>
-          <form id="answer-form">
-            <label for="answer">Tu respuesta</label>
-            <div class="answer-row">
-              <input id="answer" name="answer" type="number" inputmode="numeric" min="0" max="1000" step="1" required autocomplete="off" placeholder="?">
-              <button class="primary" type="submit">Comprobar</button>
-            </div>
-          </form>
-          <div id="choices" class="choices" role="group" aria-label="Elige tu respuesta" hidden></div>
-          <p id="feedback" class="feedback" aria-live="polite"></p>
-          <button id="next" class="primary next" type="button" hidden>Siguiente reto →</button>
+          <div id="answer-area">
+            <form id="answer-form">
+              <label for="answer">Tu respuesta</label>
+              <div class="answer-row">
+                <input id="answer" name="answer" type="number" inputmode="numeric" min="0" max="1000" step="1" required autocomplete="off" placeholder="?">
+                <button class="primary" type="submit">Comprobar</button>
+              </div>
+            </form>
+            <div id="choices" class="choices" role="group" aria-label="Elige tu respuesta" hidden></div>
+            <p id="feedback" class="feedback" aria-live="polite"></p>
+            <button id="next" class="primary next" type="button" hidden>Siguiente reto →</button>
+          </div>
         </div>
         <p class="game-hint">Tómate tu tiempo. ¡Tú puedes!</p>
       </section>
 
       <section id="finish" class="screen" hidden>
         <div class="finish-card card">
-          <div class="finish-star" aria-hidden="true">★</div>
+          <div class="finish-mascot">
+            <button id="mascot-button" class="mascot-button" type="button" aria-label="Toca a Pipa para que baile y se ría" aria-describedby="finish-title finish-score">
+            <svg viewBox="0 0 180 170" aria-hidden="true">
+              <path d="M62 124v27m56-27v27M54 103 39 113m87-10 15 10" fill="none" stroke="#8c5a40" stroke-width="13" stroke-linecap="round"/>
+              <ellipse cx="90" cy="110" rx="40" ry="38" fill="#c9956d" stroke="#8c5a40" stroke-width="4"/>
+              <ellipse cx="90" cy="118" rx="22" ry="19" fill="#e0b593"/>
+              <circle cx="53" cy="56" r="9" fill="#c9956d" stroke="#8c5a40" stroke-width="4"/>
+              <circle cx="127" cy="56" r="9" fill="#c9956d" stroke="#8c5a40" stroke-width="4"/>
+              <path d="M49 70c0-16 13-25 30-25h22c17 0 30 9 30 25v23c0 19-14 29-34 29H83c-20 0-34-10-34-29Z" fill="#c9956d" stroke="#8c5a40" stroke-width="4" stroke-linejoin="round"/>
+              <ellipse cx="90" cy="98" rx="29" ry="19" fill="#e0b593"/>
+              <ellipse cx="70" cy="78" rx="4" ry="5" fill="#30385f"/>
+              <ellipse cx="110" cy="78" rx="4" ry="5" fill="#30385f"/>
+              <ellipse cx="83" cy="94" rx="3" ry="2" fill="#644739"/>
+              <ellipse cx="97" cy="94" rx="3" ry="2" fill="#644739"/>
+              <circle cx="60" cy="96" r="5" fill="#e9a29e"/>
+              <circle cx="120" cy="96" r="5" fill="#e9a29e"/>
+              <path d="M81 105q9 8 18 0" fill="none" stroke="#644739" stroke-width="3" stroke-linecap="round"/>
+              <path d="m75 48 15-30 16 30Z" fill="#f3a5b8" stroke="#d87d99" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="90" cy="18" r="5" fill="#ffcf70"/>
+              <path d="m80 39 5 3m5-13 5 3" stroke="#fff5ed" stroke-width="3" stroke-linecap="round"/>
+              <path d="m28 33 3 6 6 3-6 3-3 6-3-6-6-3 6-3Zm111 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#f2bf60"/>
+              <circle cx="155" cy="70" r="4" fill="#f3a5b8"/>
+              <circle cx="32" cy="135" r="3" fill="#a5a9ed"/>
+            </svg>
+            </button>
+            <p id="mascot-message" class="mascot-label" aria-live="polite">¡Toca a Pipa para que baile y se ría!</p>
+          </div>
           <p class="eyebrow" id="finish-eyebrow">¡AVENTURA COMPLETADA!</p>
-          <h1 id="finish-title">¡Lo has conseguido!</h1>
+          <h1 id="finish-title" tabindex="-1">¡Lo has conseguido!</h1>
           <p id="finish-text">Has resuelto 10 retos. Cada intento te ayuda a aprender.</p>
           <p class="finish-score" id="finish-score"></p>
+          <div class="celebration" aria-label="Fiesta de sonidos">
+            <p>¡Celebra tu esfuerzo! Toca los amigos de la fiesta:</p>
+            <div class="celebration-friends" role="group" aria-label="Amigos de la fiesta">
+              <button type="button" class="celebration-friend" data-celebration="balloon" aria-label="Tocar el globo">🎈</button>
+              <button type="button" class="celebration-friend" data-celebration="star" aria-label="Tocar la estrella">🌟</button>
+              <button type="button" class="celebration-friend" data-celebration="party" aria-label="Tocar la fiesta">🎉</button>
+            </div>
+            <p id="celebration-message" class="celebration-message" aria-live="polite">¡Cada amigo tiene una sorpresa musical!</p>
+          </div>
           <button class="primary" id="finish-home" type="button">Elegir otra aventura</button>
         </div>
       </section>
@@ -419,6 +507,11 @@
             <div><strong id="stat-sessions">0</strong><span>aventuras completadas</span></div>
           </div>
           <div id="stat-details" class="stat-details"></div>
+          <details class="completion-details">
+            <summary>Veces completadas por actividad</summary>
+            <p>Los recuentos por actividad empezaron a guardarse con esta función.</p>
+            <ul id="stat-completions"></ul>
+          </details>
           <p class="fine-print">Los datos se guardan solo en este navegador. Si se borran los datos del navegador, también se borra el progreso.</p>
           <button id="reset-progress" class="danger-button" type="button">Borrar progreso</button>
           <div id="reset-confirm" hidden>

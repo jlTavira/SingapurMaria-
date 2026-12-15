@@ -11,7 +11,10 @@ button { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #ed9e34; outline-offset: 3px; }
 [hidden] { display: none !important; }
 .app { max-width: 1040px; margin: auto; padding: 0 32px; }
-.header { display: flex; justify-content: space-between; align-items: center; min-height: 88px; gap: 16px; }
+.header { display: flex; justify-content: space-between; align-items: center; min-height: 88px; gap: 16px; position: sticky; top: 0; z-index: 10; background: #f7f8ff; }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.mary-points { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 14px; background: #fff1d2; color: #825712; font-weight: bold; white-space: nowrap; }
+.mary-points > span:first-child { color: #d9973e; font-size: 22px; }
 .brand { color: #29335b; text-decoration: none; font-size: 15px; line-height: 1.15; display: flex; align-items: center; gap: 10px; }
 .brand strong { display: block; color: #5865bc; }
 .brand-icon { display: grid; place-items: center; background: #596ad4; color: white; border-radius: 14px; width: 43px; height: 43px; font-size: 25px; }
@@ -54,6 +57,7 @@ h2 { font-size: 25px; margin-bottom: 0; letter-spacing: -.02em; }
 .activity strong, .activity small { display: block; }
 .activity strong { font-size: 18px; margin-bottom: 7px; }
 .activity small { color: #858eac; font-size: 13px; }
+.activity .activity-count, .activity .activity-points, .activity .subject-points { color: #5865a3; font-weight: bold; margin-top: 8px; }
 .arrow { position: absolute; right: 20px; bottom: 20px; color: #b7bfdb; font-size: 20px; }
 .table-setting { background: white; border: 1px solid #e8eaf4; padding: 20px 24px; border-radius: 17px; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 15px; font-size: 14px; font-weight: bold; }
 select, input { border: 1px solid #d9deef; color: #30385f; border-radius: 11px; background: white; padding: 12px; }
@@ -100,6 +104,7 @@ footer { color: #a4abc5; font-size: 12px; text-align: center; padding: 25px 0 32
 .worksheet-table td.missing { border: 2px dashed #b8791f; background: white; }
 .extra-heading { margin-top: 36px; }
 .theory-card { margin-bottom: 14px; }
+.theory-activities { margin-bottom: 22px; }
 .theory-card h3 { margin: 0 0 8px; }
 .theory-card p { margin: 0; line-height: 1.6; }
 .word-chip { font-size: 20px; }
@@ -120,8 +125,26 @@ form label { display: block; color: #667398; font-size: 14px; font-weight: bold;
 .success { color: #3a9a7f; }
 .next { margin-top: 8px; }
 .finish-card { text-align: center; max-width: 650px; margin: 45px auto; padding: 50px 30px; }
-.finish-star { font-size: 70px; color: #f2bf60; margin-bottom: 20px; }
+.finish-mascot { margin: 0 auto 18px; }
+.mascot-button { display: block; margin: auto; padding: 0; border: 0; border-radius: 20px; background: transparent; }
+.mascot-button:hover { background: #fff6e8; }
+.finish-mascot svg { display: block; width: 140px; max-width: 100%; height: auto; margin: auto; }
+.finish-mascot .mascot-label { color: #397f6d; font-size: 14px; font-weight: bold; margin: 4px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .finish-mascot svg { animation: mascot-dance 1.4s ease-in-out 2; }
+  @keyframes mascot-dance {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-6deg); }
+    75% { transform: rotate(6deg); }
+  }
+}
 .finish-score { color: #5868ba !important; font-weight: bold; }
+.celebration { margin: 24px 0; padding: 18px; border-radius: 20px; background: #fff6e8; }
+.celebration > p { color: #765b7a; line-height: 1.5; margin: 0 0 12px; }
+.celebration-friends { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.celebration-friend { width: 68px; height: 68px; border: 2px solid #f4d7a8; border-radius: 20px; background: white; font-size: 36px; }
+.celebration-friend:hover { background: #fff0d4; }
+.celebration .celebration-message { margin: 12px 0 0; min-height: 24px; font-size: 14px; font-weight: bold; }
 .parent-card { max-width: 710px; margin: 20px auto; padding: 36px; }
 .parent-card h1 { font-size: 32px; }
 .parent-card form { margin-top: 24px; }
@@ -133,6 +156,8 @@ form label { display: block; color: #667398; font-size: 14px; font-weight: bold;
 .stats strong { font-size: 28px; color: #596bd2; }
 .stats span { color: #7580a0; font-size: 12px; margin-top: 7px; }
 .stat-details { font-size: 14px; line-height: 1.6; color: #667398; }
+.completion-details { margin-top: 18px; font-size: 14px; line-height: 1.6; color: #667398; }
+.completion-details summary { color: #5865a3; cursor: pointer; font-weight: bold; }
 .danger-button { color: #a74859; border: 1px solid #eccdd4; border-radius: 10px; background: white; padding: 10px 14px; font-weight: bold; margin: 20px 10px 0 0; }
 #reset-confirm p { color: #a74859; font-size: 14px; margin: 20px 0 0; }
 .notice { border-radius: 12px; padding: 14px; margin: 8px 0; font-size: 14px; }
@@ -150,7 +175,8 @@ form label { display: block; color: #667398; font-size: 14px; font-weight: bold;
   .subject-grid { grid-template-columns: 1fr; gap: 10px; }
   .subject-preview { padding: 36px 22px; }
   .activity-grid { grid-template-columns: 1fr; gap: 10px; }
-  .activity { min-height: 95px; flex-direction: row; align-items: center; gap: 16px; padding: 16px; }
+  .activity { min-height: 95px; flex-direction: row; align-items: center; gap: 16px; padding: 16px 42px 16px 16px; }
+  .activity > span:nth-child(2) { min-width: 0; }
   .activity-icon { margin: 0; flex: 0 0 55px; }
   .table-setting { align-items: stretch; flex-direction: column; }
   .challenge, .parent-card { padding: 28px 20px; }
@@ -160,4 +186,13 @@ form label { display: block; color: #667398; font-size: 14px; font-weight: bold;
 }
 @media (max-width: 340px) {
   .hero-art { display: none; }
+}
+@media (max-width: 480px) {
+  .header { gap: 6px; }
+  .header-actions { gap: 5px; }
+  .brand { font-size: 12px; }
+  .brand-icon { width: 35px; height: 35px; }
+  .brand > span:last-child { display: none; }
+  .mary-points { padding: 8px; font-size: 12px; }
+  .parent-link { padding: 9px 7px; font-size: 12px; }
 }
